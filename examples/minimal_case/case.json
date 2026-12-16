@@ -1,0 +1,32 @@
+{
+  "case_id": "synthetic-street-shade-v1",
+  "input": {
+    "materials": [
+      {"path": "sources/S03.csv", "record_id": "S03-FIELD", "year": 2015, "domain": "fisheries", "category": "laboratory assay"},
+      {"source_id": "S09", "record_id": "S09-ACCESS", "text": "Title: Walking-access feasibility scenario\nPreprint: 2022\nOnline first: 2023\nPrint issue: 2024\n\nThe scenario estimated daylight walking access from map distances without recruiting mobility-limited pedestrians. Feasibility depends on accessible crossings, and no walking outcomes were observed."}
+    ]
+  },
+  "delivery": {
+    "result": {
+      "output_contract": {
+        "type": "object",
+        "required": ["case_id", "status", "synthesis", "evidence_matrix", "uncertainty"],
+        "properties": {
+          "case_id": {"type": "string"},
+          "status": {"type": "string", "enum": ["complete", "partial"]},
+          "synthesis": {
+            "type": "object",
+            "properties": {
+              "question": {"type": "string"},
+              "included_n": {"type": "integer", "minimum": 0},
+              "bounds": {"type": "array", "items": {"type": "string"}}
+            },
+            "required": ["question", "included_n", "bounds"]
+          },
+          "evidence_matrix": {"type": "array"},
+          "uncertainty": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    }
+  }
+}

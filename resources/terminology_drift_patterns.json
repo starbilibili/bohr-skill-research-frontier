@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "types": {
+    "drift": {
+      "axes": ["operational_definition", "method", "object", "outcome", "scale", "mechanism"],
+      "test": "Different surface terms in dated stages, shared concept and comparable evidence.",
+      "countercheck": "Look for changed thresholds, estimands, scale or population before merging."
+    },
+    "polysemy": {
+      "axes": ["operational_definition", "method", "object", "outcome", "scale", "mechanism"],
+      "test": "Same normalized term, contrasting definitions and use contexts, distinct works.",
+      "countercheck": "Check whether the distinction is only wording, translation or typography."
+    }
+  },
+  "templates": {
+    "emergence": "Same topic rules across periods; later cell positive and earlier defined cell zero.",
+    "decline": "Same topic rules; comparable stage denominators and a lower later topic share.",
+    "merge": "Multiple earlier evidenced topics converge into one later evidenced topic.",
+    "split": "An earlier evidenced topic separates into multiple later evidenced topics.",
+    "continuity": "Sources from more than one stage use a comparable concept and method."
+  }
+}

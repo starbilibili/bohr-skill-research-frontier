@@ -1,0 +1,4 @@
+Title: Building rooftop cooling simulation
+Print issue: 2022
+
+Cooling was measured only at the rooftop membrane. The model omitted street-level exposure and pedestrians.

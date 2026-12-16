@@ -1,0 +1,8 @@
+Title: Validating pedestrian cooling refuges
+Preprint: 2020
+Online first: 2021
+Print issue: 2022
+
+The indoor exclusion rule was applied before sampling street stops. A measured cooling refuge was a shaded pedestrian stopping point with lower radiant load, using the earlier paired transects as a baseline.
+
+The validation protocol covered daytime in one city. No night-time test or new-city validation was undertaken.

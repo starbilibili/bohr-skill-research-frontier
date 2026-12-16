@@ -1,0 +1,8 @@
+Title: Paired shade transects
+Domain: urban microclimate
+Category: field method
+Print issue: 2016
+
+This corpus's first paired shaded and exposed street transects used handheld radiometry at pedestrian height. The protocol reported a repeatable route and calibration schedule but had no night measurements. No citation index was supplied.
+
+The authors called shaded pedestrian stopping points thermal refuges and defined them by a measured drop in radiant load.

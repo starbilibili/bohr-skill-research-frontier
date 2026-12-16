@@ -1,0 +1,2466 @@
+{
+  "_example_notice": "Illustrative synthetic example only",
+  "case_id": "synthetic-street-shade-v1",
+  "status": "complete",
+  "synthesis": {
+    "question": "街道树冠阴影研究如何测量步行降热、演化到何种验证范围，材料还留下哪些空白？",
+    "included_n": 9,
+    "bounds": [
+      "合成封闭语料",
+      "外推待验证"
+    ]
+  },
+  "evidence_matrix": [
+    {
+      "record_id": "S01-R01",
+      "source_id": "S01",
+      "path": "sources/S01.txt",
+      "title": "Paired shade transects",
+      "decision": "include",
+      "reason": "行人高度配对辐射测量",
+      "duplicate_of": null,
+      "stage_id": "methods",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "method": {
+          "anchor": "[S01:P02]",
+          "quote": "used handheld radiometry at pedestrian height",
+          "value": "配对街段手持辐射测量"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S01:P01]",
+        "[S01:P02]",
+        "[S01:P03]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S01:P01]",
+          "path": "sources/S01.txt",
+          "locator": "document, paragraph 1"
+        },
+        {
+          "anchor": "[S01:P02]",
+          "path": "sources/S01.txt",
+          "locator": "document, paragraph 2"
+        },
+        {
+          "anchor": "[S01:P03]",
+          "path": "sources/S01.txt",
+          "locator": "document, paragraph 3"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2016,
+      "preprint_year": null,
+      "online_first_year": null,
+      "print_issue_year": 2016
+    },
+    {
+      "record_id": "S02-R01",
+      "source_id": "S02",
+      "path": "sources/field/S02.md",
+      "title": "Route thermography under mature trees",
+      "decision": "include",
+      "reason": "街段配对实测复现研究",
+      "duplicate_of": null,
+      "stage_id": "methods",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "outcome": {
+          "anchor": "[S02:P02]",
+          "quote": "mean globe temperature fell along shaded segments",
+          "value": "干燥正午阴影街段球温下降"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S02:P01]",
+        "[S02:P02]",
+        "[S02:P03]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S02:P01]",
+          "path": "sources/field/S02.md",
+          "locator": "document, paragraph 1"
+        },
+        {
+          "anchor": "[S02:P02]",
+          "path": "sources/field/S02.md",
+          "locator": "document, paragraph 2"
+        },
+        {
+          "anchor": "[S02:P03]",
+          "path": "sources/field/S02.md",
+          "locator": "document, paragraph 3"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2020,
+      "preprint_year": 2017,
+      "online_first_year": 2018,
+      "print_issue_year": 2020
+    },
+    {
+      "record_id": "S03-R01",
+      "source_id": "S03",
+      "path": "sources/S03.csv",
+      "title": "Street canopy and radiant load",
+      "decision": "include",
+      "reason": "街段球温对照，源字段确认纳入",
+      "duplicate_of": null,
+      "stage_id": "methods",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "effect": {
+          "anchor": "[S03:P08]",
+          "quote": "reduced midday globe temperature by 1.2 C",
+          "value": "中午球温降低 1.2 C"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S03:P01]",
+        "[S03:P02]",
+        "[S03:P03]",
+        "[S03:P04]",
+        "[S03:P05]",
+        "[S03:P06]",
+        "[S03:P07]",
+        "[S03:P08]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S03:P01]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 1"
+        },
+        {
+          "anchor": "[S03:P02]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 2"
+        },
+        {
+          "anchor": "[S03:P03]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 3"
+        },
+        {
+          "anchor": "[S03:P04]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 4"
+        },
+        {
+          "anchor": "[S03:P05]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 5"
+        },
+        {
+          "anchor": "[S03:P06]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 6"
+        },
+        {
+          "anchor": "[S03:P07]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 7"
+        },
+        {
+          "anchor": "[S03:P08]",
+          "path": "sources/S03.csv",
+          "locator": "row ending on line 2, paragraph 8"
+        }
+      ],
+      "conflict_fields": [
+        "canonical",
+        "category",
+        "domain"
+      ],
+      "canonical_year": 2020,
+      "preprint_year": 2017,
+      "online_first_year": 2018,
+      "print_issue_year": 2020
+    },
+    {
+      "record_id": "S04-R01",
+      "source_id": "S04",
+      "path": "sources/S04.json",
+      "title": "Matched coastal-corridor route comparison",
+      "decision": "include",
+      "reason": "湿润沿海街段球温对照",
+      "duplicate_of": null,
+      "stage_id": "methods",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "effect": {
+          "anchor": "[S04:P06]",
+          "quote": "showed no reduction in midday globe temperature",
+          "value": "湿润沿海未观察到降温"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S04:P01]",
+        "[S04:P02]",
+        "[S04:P03]",
+        "[S04:P04]",
+        "[S04:P05]",
+        "[S04:P06]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S04:P01]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 1"
+        },
+        {
+          "anchor": "[S04:P02]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 2"
+        },
+        {
+          "anchor": "[S04:P03]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 3"
+        },
+        {
+          "anchor": "[S04:P04]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 4"
+        },
+        {
+          "anchor": "[S04:P05]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 5"
+        },
+        {
+          "anchor": "[S04:P06]",
+          "path": "sources/S04.json",
+          "locator": "$/records/0, paragraph 6"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2020,
+      "preprint_year": 2017,
+      "online_first_year": 2019,
+      "print_issue_year": 2020
+    },
+    {
+      "record_id": "S05-R01",
+      "source_id": "S05",
+      "path": "sources/S05.bib",
+      "title": "Mapping candidate refuges from canopy polygons",
+      "decision": "include",
+      "reason": "街道遮阴覆盖测绘",
+      "duplicate_of": null,
+      "stage_id": "validation",
+      "topic_ids": [
+        "mapping"
+      ],
+      "comparison_fields": {
+        "proxy": {
+          "anchor": "[S05:P06]",
+          "quote": "a cooling refuge from aerial imagery alone",
+          "value": "航拍冠层多边形"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S05:P01]",
+        "[S05:P02]",
+        "[S05:P03]",
+        "[S05:P04]",
+        "[S05:P05]",
+        "[S05:P06]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S05:P01]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 1"
+        },
+        {
+          "anchor": "[S05:P02]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 2"
+        },
+        {
+          "anchor": "[S05:P03]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 3"
+        },
+        {
+          "anchor": "[S05:P04]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 4"
+        },
+        {
+          "anchor": "[S05:P05]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 5"
+        },
+        {
+          "anchor": "[S05:P06]",
+          "path": "sources/S05.bib",
+          "locator": "entry streetmap, paragraph 6"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2021,
+      "preprint_year": 2018,
+      "online_first_year": 2019,
+      "print_issue_year": 2021
+    },
+    {
+      "record_id": "S06-R01",
+      "source_id": "S06",
+      "path": "sources/S06.txt",
+      "title": "Validating pedestrian cooling refuges",
+      "decision": "include",
+      "reason": "热暴露步行停留点验证",
+      "duplicate_of": null,
+      "stage_id": "validation",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "definition": {
+          "anchor": "[S06:P02]",
+          "quote": "shaded pedestrian stopping point with lower radiant load",
+          "value": "较低辐射负荷的阴影行人停留点"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S06:P01]",
+        "[S06:P02]",
+        "[S06:P03]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S06:P01]",
+          "path": "sources/S06.txt",
+          "locator": "document, paragraph 1"
+        },
+        {
+          "anchor": "[S06:P02]",
+          "path": "sources/S06.txt",
+          "locator": "document, paragraph 2"
+        },
+        {
+          "anchor": "[S06:P03]",
+          "path": "sources/S06.txt",
+          "locator": "document, paragraph 3"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2022,
+      "preprint_year": 2020,
+      "online_first_year": 2021,
+      "print_issue_year": 2022
+    },
+    {
+      "record_id": "S07-R01",
+      "source_id": "S07",
+      "path": "sources/S07.md",
+      "title": "Transfer of daytime canopy estimates",
+      "decision": "include",
+      "reason": "跨街道模型转移验证",
+      "duplicate_of": null,
+      "stage_id": "validation",
+      "topic_ids": [
+        "transfer"
+      ],
+      "comparison_fields": {
+        "validation": {
+          "anchor": "[S07:P02]",
+          "quote": "failed to reproduce measured globe temperature",
+          "value": "另一沿海街道球温外推失败"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S07:P01]",
+        "[S07:P02]",
+        "[S07:P03]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S07:P01]",
+          "path": "sources/S07.md",
+          "locator": "document, paragraph 1"
+        },
+        {
+          "anchor": "[S07:P02]",
+          "path": "sources/S07.md",
+          "locator": "document, paragraph 2"
+        },
+        {
+          "anchor": "[S07:P03]",
+          "path": "sources/S07.md",
+          "locator": "document, paragraph 3"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2022,
+      "preprint_year": 2020,
+      "online_first_year": 2021,
+      "print_issue_year": 2022
+    },
+    {
+      "record_id": "S08-R01",
+      "source_id": "S08",
+      "path": "sources/S08.txt",
+      "title": "Building rooftop cooling simulation",
+      "decision": "exclude",
+      "reason": "仅屋顶温度，未测街道与行人",
+      "duplicate_of": null,
+      "stage_id": null,
+      "topic_ids": [],
+      "comparison_fields": {},
+      "comparison_limitations": [],
+      "anchors": [
+        "[S08:P01]",
+        "[S08:P02]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S08:P01]",
+          "path": "sources/S08.txt",
+          "locator": "document, paragraph 1"
+        },
+        {
+          "anchor": "[S08:P02]",
+          "path": "sources/S08.txt",
+          "locator": "document, paragraph 2"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": null,
+      "preprint_year": null,
+      "online_first_year": null,
+      "print_issue_year": null
+    },
+    {
+      "record_id": "S09-R01",
+      "source_id": "S09",
+      "path": "sources/S09.json",
+      "title": "Daytime walking exposure synthesis",
+      "decision": "include",
+      "reason": "步行暴露数据综合",
+      "duplicate_of": null,
+      "stage_id": "validation",
+      "topic_ids": [
+        "field"
+      ],
+      "comparison_fields": {
+        "outcome": {
+          "anchor": "[S09:P06]",
+          "quote": "compared daytime globe temperature",
+          "value": "综合昼间球温"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S09:P01]",
+        "[S09:P02]",
+        "[S09:P03]",
+        "[S09:P04]",
+        "[S09:P05]",
+        "[S09:P06]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S09:P01]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 1"
+        },
+        {
+          "anchor": "[S09:P02]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 2"
+        },
+        {
+          "anchor": "[S09:P03]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 3"
+        },
+        {
+          "anchor": "[S09:P04]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 4"
+        },
+        {
+          "anchor": "[S09:P05]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 5"
+        },
+        {
+          "anchor": "[S09:P06]",
+          "path": "sources/S09.json",
+          "locator": "$/records/0, paragraph 6"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2023,
+      "preprint_year": 2021,
+      "online_first_year": 2022,
+      "print_issue_year": 2023
+    },
+    {
+      "record_id": "S09-R02",
+      "source_id": "S09",
+      "path": "sources/S09.json",
+      "title": "Walking-access feasibility scenario",
+      "decision": "include",
+      "reason": "街道步行可达性场景估算",
+      "duplicate_of": null,
+      "stage_id": "validation",
+      "topic_ids": [
+        "mapping"
+      ],
+      "comparison_fields": {
+        "method": {
+          "anchor": "[S09:P08]",
+          "quote": "estimated daylight walking access from map distances",
+          "value": "根据地图距离估算昼间步行可达性"
+        }
+      },
+      "comparison_limitations": [
+        "合成语料未给出统一的样本量与置信区间"
+      ],
+      "anchors": [
+        "[S09:P07]",
+        "[S09:P08]"
+      ],
+      "anchor_locations": [
+        {
+          "anchor": "[S09:P07]",
+          "path": "case.json",
+          "locator": "case.json#$/input/materials/1, paragraph 1"
+        },
+        {
+          "anchor": "[S09:P08]",
+          "path": "case.json",
+          "locator": "case.json#$/input/materials/1, paragraph 2"
+        }
+      ],
+      "conflict_fields": [],
+      "canonical_year": 2024,
+      "preprint_year": 2022,
+      "online_first_year": 2023,
+      "print_issue_year": 2024
+    }
+  ],
+  "uncertainty": [
+    "年份来自交付材料且各口径分母不同，比较为描述性。",
+    "无共享原始数据，不能把湿度与风的差异解释为已证实的原因。",
+    "合成材料未提供引用数据库或真实实验对照。",
+    "3 supplied labels conflict with source text"
+  ],
+  "research_question": "街道树冠阴影研究如何测量步行降热、演化到何种验证范围，材料还留下哪些空白？",
+  "main_result": "# 街道步行降热研究综述\n\n## 研究范围与筛选\n\n逐条审阅封闭语料。9 源、10 条记录，纳入 9 条，排除仅屋顶模型 1 条 [S08:P02]。S03 的标签与原文不一致，采用源类别、领域及原文卷期 [S03:P03] [S03:P04] [S03:P07]。\n\n## 材料事实\n\n- 主口径在 2020 年计入 3 项研究。 [S02:P01] [S03:P07] [S04:P05] <!-- claim:T01 -->\n- 预印本峰值为 2017 年，卷期峰值为 2020 年。 [S02:P01] [S03:P05] [S03:P07] [S04:P03] [S04:P05] <!-- claim:T02 -->\n\n## 合理推断\n\n峰值口径敏感；样本量较小，局部波动与两窗候选拐点以复算表为准。\n由测量基线进入定义、验证与外推约束阶段。多标签主题占比以阶段记录数为分母。\n- 两个阶段的 thermal refuges 与实测 cooling refuge 可映射到同一操作定义。 [S01:P03] [S06:P02] <!-- claim:E01 -->\n- cooling refuge 同时指航拍冠层代理和行人高度实测停留点。 [S05:P06] [S06:P02] <!-- claim:E02 -->\n- S01 是样本内最早的配对阴影街段测量基线。 [S01:P02] [S01:P03] [S02:P02] [S09:P06] <!-- claim:R01 -->\n- S06 代表后期把降温避难点定义转化为现场验证的工作。 [S06:P02] [S06:P03] <!-- claim:R02 -->\n\n## 无法确定\n\n以下缺口限于当前样本。没有共享原始数据可检验冲突机制。\n- 样本中行动受限人群能否步行到达阴影多次被问及，仍缺观测结局。 [S02:P03] [S07:P03] [S09:P08] <!-- claim:G01 -->\n- 日间模型在另一沿海街道重现球温失败，样本内独立转移验证仍有缺口。 [S07:P02] [S06:P03] <!-- claim:G02 -->\n- 样本内干燥街道发现降温，湿润沿海街道未见降低，差异来源未解决。 [S03:P08] [S04:P06] <!-- claim:G03 -->\n- 纳入语料支持昼间配对测量，夜间行人热暴露仍缺覆盖。 [S09:P06] [S06:P03] [S08:P02] <!-- claim:G04 -->\n",
+  "sources": [
+    {
+      "source_id": "S01",
+      "path": "sources/S01.txt",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "d137c999fe112fe160d2c04cd0b52542cf9512a30292e1b0f03a3c7471deca23",
+      "record_ids": [
+        "S01-R01"
+      ]
+    },
+    {
+      "source_id": "S02",
+      "path": "sources/field/S02.md",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "a019b6672eb044b012d42c0993586de165bcaba13dde539ca57b231122c7d80f",
+      "record_ids": [
+        "S02-R01"
+      ]
+    },
+    {
+      "source_id": "S03",
+      "path": "sources/S03.csv",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "e58e392c1930cf5c73b1a93566cc00d9f6e82eebf4a7ec1852a23ff9f2bd326c",
+      "record_ids": [
+        "S03-R01"
+      ]
+    },
+    {
+      "source_id": "S04",
+      "path": "sources/S04.json",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "535237752f99a25e94926ed7da74d0c98e8b5a7706c118c0beb21db5713adeec",
+      "record_ids": [
+        "S04-R01"
+      ]
+    },
+    {
+      "source_id": "S05",
+      "path": "sources/S05.bib",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "3f078c2ecc6f2d7b15f4166187fcad4ba25c7d05e621904d61e338a095b7af4a",
+      "record_ids": [
+        "S05-R01"
+      ]
+    },
+    {
+      "source_id": "S06",
+      "path": "sources/S06.txt",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "c3fc4a6678ecae9bc76e8bbe3a584ca41d99b10a3d4a9d7805a9569439eeb625",
+      "record_ids": [
+        "S06-R01"
+      ]
+    },
+    {
+      "source_id": "S07",
+      "path": "sources/S07.md",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "93cba4131e32e6e434f298ffbe45dfe2c2b77a980989ba202a5a7ec610120120",
+      "record_ids": [
+        "S07-R01"
+      ]
+    },
+    {
+      "source_id": "S08",
+      "path": "sources/S08.txt",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "3a56ac30283ede112e12d42049ae004489fd378c5ad01b7c6af74582aa426624",
+      "record_ids": [
+        "S08-R01"
+      ]
+    },
+    {
+      "source_id": "S09",
+      "path": "sources/S09.json",
+      "status": "readable",
+      "parser": "utf-8-sig",
+      "warning": "",
+      "sha256": "9822a8ae1e2da13bc87c3353474fa192fb4140a99d51d2fdbde338bb6461cf16",
+      "record_ids": [
+        "S09-R01",
+        "S09-R02"
+      ]
+    }
+  ],
+  "annual_distribution": [
+    {
+      "basis": "canonical",
+      "year": 2016,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": null,
+      "growth_rate": null,
+      "record_ids": [
+        "S01-R01"
+      ],
+      "anchors": [
+        "[S01:P01]"
+      ]
+    },
+    {
+      "basis": "canonical",
+      "year": 2017,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -1,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "canonical",
+      "year": 2018,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "canonical",
+      "year": 2019,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "canonical",
+      "year": 2020,
+      "count": 3,
+      "share_of_dated": 0.333333,
+      "change_count": 3,
+      "growth_rate": null,
+      "record_ids": [
+        "S02-R01",
+        "S03-R01",
+        "S04-R01"
+      ],
+      "anchors": [
+        "[S02:P01]",
+        "[S03:P07]",
+        "[S04:P05]"
+      ]
+    },
+    {
+      "basis": "canonical",
+      "year": 2021,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": -2,
+      "growth_rate": -0.666667,
+      "record_ids": [
+        "S05-R01"
+      ],
+      "anchors": [
+        "[S05:P05]"
+      ]
+    },
+    {
+      "basis": "canonical",
+      "year": 2022,
+      "count": 2,
+      "share_of_dated": 0.222222,
+      "change_count": 1,
+      "growth_rate": 1.0,
+      "record_ids": [
+        "S06-R01",
+        "S07-R01"
+      ],
+      "anchors": [
+        "[S06:P01]",
+        "[S07:P01]"
+      ]
+    },
+    {
+      "basis": "canonical",
+      "year": 2023,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": -1,
+      "growth_rate": -0.5,
+      "record_ids": [
+        "S09-R01"
+      ],
+      "anchors": [
+        "[S09:P05]"
+      ]
+    },
+    {
+      "basis": "canonical",
+      "year": 2024,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": 0,
+      "growth_rate": 0.0,
+      "record_ids": [
+        "S09-R02"
+      ],
+      "anchors": [
+        "[S09:P07]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2016,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": null,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "preprint",
+      "year": 2017,
+      "count": 3,
+      "share_of_dated": 0.375,
+      "change_count": 3,
+      "growth_rate": null,
+      "record_ids": [
+        "S02-R01",
+        "S03-R01",
+        "S04-R01"
+      ],
+      "anchors": [
+        "[S02:P01]",
+        "[S03:P05]",
+        "[S04:P03]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2018,
+      "count": 1,
+      "share_of_dated": 0.125,
+      "change_count": -2,
+      "growth_rate": -0.666667,
+      "record_ids": [
+        "S05-R01"
+      ],
+      "anchors": [
+        "[S05:P03]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2019,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -1,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "preprint",
+      "year": 2020,
+      "count": 2,
+      "share_of_dated": 0.25,
+      "change_count": 2,
+      "growth_rate": null,
+      "record_ids": [
+        "S06-R01",
+        "S07-R01"
+      ],
+      "anchors": [
+        "[S06:P01]",
+        "[S07:P01]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2021,
+      "count": 1,
+      "share_of_dated": 0.125,
+      "change_count": -1,
+      "growth_rate": -0.5,
+      "record_ids": [
+        "S09-R01"
+      ],
+      "anchors": [
+        "[S09:P03]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2022,
+      "count": 1,
+      "share_of_dated": 0.125,
+      "change_count": 0,
+      "growth_rate": 0.0,
+      "record_ids": [
+        "S09-R02"
+      ],
+      "anchors": [
+        "[S09:P07]"
+      ]
+    },
+    {
+      "basis": "preprint",
+      "year": 2023,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -1,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "preprint",
+      "year": 2024,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "online_first",
+      "year": 2016,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": null,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "online_first",
+      "year": 2017,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "online_first",
+      "year": 2018,
+      "count": 2,
+      "share_of_dated": 0.25,
+      "change_count": 2,
+      "growth_rate": null,
+      "record_ids": [
+        "S02-R01",
+        "S03-R01"
+      ],
+      "anchors": [
+        "[S02:P01]",
+        "[S03:P06]"
+      ]
+    },
+    {
+      "basis": "online_first",
+      "year": 2019,
+      "count": 2,
+      "share_of_dated": 0.25,
+      "change_count": 0,
+      "growth_rate": 0.0,
+      "record_ids": [
+        "S04-R01",
+        "S05-R01"
+      ],
+      "anchors": [
+        "[S04:P04]",
+        "[S05:P04]"
+      ]
+    },
+    {
+      "basis": "online_first",
+      "year": 2020,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -2,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "online_first",
+      "year": 2021,
+      "count": 2,
+      "share_of_dated": 0.25,
+      "change_count": 2,
+      "growth_rate": null,
+      "record_ids": [
+        "S06-R01",
+        "S07-R01"
+      ],
+      "anchors": [
+        "[S06:P01]",
+        "[S07:P01]"
+      ]
+    },
+    {
+      "basis": "online_first",
+      "year": 2022,
+      "count": 1,
+      "share_of_dated": 0.125,
+      "change_count": -1,
+      "growth_rate": -0.5,
+      "record_ids": [
+        "S09-R01"
+      ],
+      "anchors": [
+        "[S09:P04]"
+      ]
+    },
+    {
+      "basis": "online_first",
+      "year": 2023,
+      "count": 1,
+      "share_of_dated": 0.125,
+      "change_count": 0,
+      "growth_rate": 0.0,
+      "record_ids": [
+        "S09-R02"
+      ],
+      "anchors": [
+        "[S09:P07]"
+      ]
+    },
+    {
+      "basis": "online_first",
+      "year": 2024,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -1,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "print_issue",
+      "year": 2016,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": null,
+      "growth_rate": null,
+      "record_ids": [
+        "S01-R01"
+      ],
+      "anchors": [
+        "[S01:P01]"
+      ]
+    },
+    {
+      "basis": "print_issue",
+      "year": 2017,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": -1,
+      "growth_rate": -1.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "print_issue",
+      "year": 2018,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "print_issue",
+      "year": 2019,
+      "count": 0,
+      "share_of_dated": 0.0,
+      "change_count": 0,
+      "growth_rate": null,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "basis": "print_issue",
+      "year": 2020,
+      "count": 3,
+      "share_of_dated": 0.333333,
+      "change_count": 3,
+      "growth_rate": null,
+      "record_ids": [
+        "S02-R01",
+        "S03-R01",
+        "S04-R01"
+      ],
+      "anchors": [
+        "[S02:P01]",
+        "[S03:P07]",
+        "[S04:P05]"
+      ]
+    },
+    {
+      "basis": "print_issue",
+      "year": 2021,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": -2,
+      "growth_rate": -0.666667,
+      "record_ids": [
+        "S05-R01"
+      ],
+      "anchors": [
+        "[S05:P05]"
+      ]
+    },
+    {
+      "basis": "print_issue",
+      "year": 2022,
+      "count": 2,
+      "share_of_dated": 0.222222,
+      "change_count": 1,
+      "growth_rate": 1.0,
+      "record_ids": [
+        "S06-R01",
+        "S07-R01"
+      ],
+      "anchors": [
+        "[S06:P01]",
+        "[S07:P01]"
+      ]
+    },
+    {
+      "basis": "print_issue",
+      "year": 2023,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": -1,
+      "growth_rate": -0.5,
+      "record_ids": [
+        "S09-R01"
+      ],
+      "anchors": [
+        "[S09:P05]"
+      ]
+    },
+    {
+      "basis": "print_issue",
+      "year": 2024,
+      "count": 1,
+      "share_of_dated": 0.111111,
+      "change_count": 0,
+      "growth_rate": 0.0,
+      "record_ids": [
+        "S09-R02"
+      ],
+      "anchors": [
+        "[S09:P07]"
+      ]
+    }
+  ],
+  "basis_sensitivity": {
+    "peak_years": {
+      "canonical": [
+        2020
+      ],
+      "preprint": [
+        2017
+      ],
+      "online_first": [
+        2018,
+        2019,
+        2021
+      ],
+      "print_issue": [
+        2020
+      ]
+    },
+    "peak_shift_detected": true,
+    "shifted_bases": [
+      "preprint",
+      "online_first"
+    ],
+    "paired_peak_shift_detected": true,
+    "basis_comparisons": [
+      {
+        "from": "preprint",
+        "to": "online_first",
+        "paired_n": 8,
+        "cross_year_n": 8,
+        "cross_year_fraction": 1.0,
+        "negative_lag_n": 0,
+        "median_lag_years": 1.0,
+        "paired_peak_years": [
+          [
+            2017
+          ],
+          [
+            2018,
+            2019,
+            2021
+          ]
+        ],
+        "paired_peak_shift": true,
+        "records": [
+          {
+            "record_id": "S02-R01",
+            "years": [
+              2017,
+              2018
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S02:P01]"
+            ]
+          },
+          {
+            "record_id": "S03-R01",
+            "years": [
+              2017,
+              2018
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S03:P05]",
+              "[S03:P06]"
+            ]
+          },
+          {
+            "record_id": "S04-R01",
+            "years": [
+              2017,
+              2019
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S04:P03]",
+              "[S04:P04]"
+            ]
+          },
+          {
+            "record_id": "S05-R01",
+            "years": [
+              2018,
+              2019
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S05:P03]",
+              "[S05:P04]"
+            ]
+          },
+          {
+            "record_id": "S06-R01",
+            "years": [
+              2020,
+              2021
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S06:P01]"
+            ]
+          },
+          {
+            "record_id": "S07-R01",
+            "years": [
+              2020,
+              2021
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S07:P01]"
+            ]
+          },
+          {
+            "record_id": "S09-R01",
+            "years": [
+              2021,
+              2022
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S09:P03]",
+              "[S09:P04]"
+            ]
+          },
+          {
+            "record_id": "S09-R02",
+            "years": [
+              2022,
+              2023
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S09:P07]"
+            ]
+          }
+        ]
+      },
+      {
+        "from": "online_first",
+        "to": "print_issue",
+        "paired_n": 8,
+        "cross_year_n": 8,
+        "cross_year_fraction": 1.0,
+        "negative_lag_n": 0,
+        "median_lag_years": 1.0,
+        "paired_peak_years": [
+          [
+            2018,
+            2019,
+            2021
+          ],
+          [
+            2020
+          ]
+        ],
+        "paired_peak_shift": true,
+        "records": [
+          {
+            "record_id": "S02-R01",
+            "years": [
+              2018,
+              2020
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S02:P01]"
+            ]
+          },
+          {
+            "record_id": "S03-R01",
+            "years": [
+              2018,
+              2020
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S03:P06]",
+              "[S03:P07]"
+            ]
+          },
+          {
+            "record_id": "S04-R01",
+            "years": [
+              2019,
+              2020
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S04:P04]",
+              "[S04:P05]"
+            ]
+          },
+          {
+            "record_id": "S05-R01",
+            "years": [
+              2019,
+              2021
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S05:P04]",
+              "[S05:P05]"
+            ]
+          },
+          {
+            "record_id": "S06-R01",
+            "years": [
+              2021,
+              2022
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S06:P01]"
+            ]
+          },
+          {
+            "record_id": "S07-R01",
+            "years": [
+              2021,
+              2022
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S07:P01]"
+            ]
+          },
+          {
+            "record_id": "S09-R01",
+            "years": [
+              2022,
+              2023
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S09:P04]",
+              "[S09:P05]"
+            ]
+          },
+          {
+            "record_id": "S09-R02",
+            "years": [
+              2023,
+              2024
+            ],
+            "lag_years": 1,
+            "anchors": [
+              "[S09:P07]"
+            ]
+          }
+        ]
+      },
+      {
+        "from": "preprint",
+        "to": "print_issue",
+        "paired_n": 8,
+        "cross_year_n": 8,
+        "cross_year_fraction": 1.0,
+        "negative_lag_n": 0,
+        "median_lag_years": 2.5,
+        "paired_peak_years": [
+          [
+            2017
+          ],
+          [
+            2020
+          ]
+        ],
+        "paired_peak_shift": true,
+        "records": [
+          {
+            "record_id": "S02-R01",
+            "years": [
+              2017,
+              2020
+            ],
+            "lag_years": 3,
+            "anchors": [
+              "[S02:P01]"
+            ]
+          },
+          {
+            "record_id": "S03-R01",
+            "years": [
+              2017,
+              2020
+            ],
+            "lag_years": 3,
+            "anchors": [
+              "[S03:P05]",
+              "[S03:P07]"
+            ]
+          },
+          {
+            "record_id": "S04-R01",
+            "years": [
+              2017,
+              2020
+            ],
+            "lag_years": 3,
+            "anchors": [
+              "[S04:P03]",
+              "[S04:P05]"
+            ]
+          },
+          {
+            "record_id": "S05-R01",
+            "years": [
+              2018,
+              2021
+            ],
+            "lag_years": 3,
+            "anchors": [
+              "[S05:P03]",
+              "[S05:P05]"
+            ]
+          },
+          {
+            "record_id": "S06-R01",
+            "years": [
+              2020,
+              2022
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S06:P01]"
+            ]
+          },
+          {
+            "record_id": "S07-R01",
+            "years": [
+              2020,
+              2022
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S07:P01]"
+            ]
+          },
+          {
+            "record_id": "S09-R01",
+            "years": [
+              2021,
+              2023
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S09:P03]",
+              "[S09:P05]"
+            ]
+          },
+          {
+            "record_id": "S09-R02",
+            "years": [
+              2022,
+              2024
+            ],
+            "lag_years": 2,
+            "anchors": [
+              "[S09:P07]"
+            ]
+          }
+        ]
+      },
+      {
+        "from": "canonical",
+        "to": "online_first",
+        "paired_n": 8,
+        "cross_year_n": 8,
+        "cross_year_fraction": 1.0,
+        "negative_lag_n": 8,
+        "median_lag_years": -1.0,
+        "paired_peak_years": [
+          [
+            2020
+          ],
+          [
+            2018,
+            2019,
+            2021
+          ]
+        ],
+        "paired_peak_shift": true,
+        "records": [
+          {
+            "record_id": "S02-R01",
+            "years": [
+              2020,
+              2018
+            ],
+            "lag_years": -2,
+            "anchors": [
+              "[S02:P01]"
+            ]
+          },
+          {
+            "record_id": "S03-R01",
+            "years": [
+              2020,
+              2018
+            ],
+            "lag_years": -2,
+            "anchors": [
+              "[S03:P06]",
+              "[S03:P07]"
+            ]
+          },
+          {
+            "record_id": "S04-R01",
+            "years": [
+              2020,
+              2019
+            ],
+            "lag_years": -1,
+            "anchors": [
+              "[S04:P04]",
+              "[S04:P05]"
+            ]
+          },
+          {
+            "record_id": "S05-R01",
+            "years": [
+              2021,
+              2019
+            ],
+            "lag_years": -2,
+            "anchors": [
+              "[S05:P04]",
+              "[S05:P05]"
+            ]
+          },
+          {
+            "record_id": "S06-R01",
+            "years": [
+              2022,
+              2021
+            ],
+            "lag_years": -1,
+            "anchors": [
+              "[S06:P01]"
+            ]
+          },
+          {
+            "record_id": "S07-R01",
+            "years": [
+              2022,
+              2021
+            ],
+            "lag_years": -1,
+            "anchors": [
+              "[S07:P01]"
+            ]
+          },
+          {
+            "record_id": "S09-R01",
+            "years": [
+              2023,
+              2022
+            ],
+            "lag_years": -1,
+            "anchors": [
+              "[S09:P04]",
+              "[S09:P05]"
+            ]
+          },
+          {
+            "record_id": "S09-R02",
+            "years": [
+              2024,
+              2023
+            ],
+            "lag_years": -1,
+            "anchors": [
+              "[S09:P07]"
+            ]
+          }
+        ]
+      },
+      {
+        "from": "canonical",
+        "to": "print_issue",
+        "paired_n": 9,
+        "cross_year_n": 0,
+        "cross_year_fraction": 0.0,
+        "negative_lag_n": 0,
+        "median_lag_years": 0,
+        "paired_peak_years": [
+          [
+            2020
+          ],
+          [
+            2020
+          ]
+        ],
+        "paired_peak_shift": false,
+        "records": [
+          {
+            "record_id": "S01-R01",
+            "years": [
+              2016,
+              2016
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S01:P01]"
+            ]
+          },
+          {
+            "record_id": "S02-R01",
+            "years": [
+              2020,
+              2020
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S02:P01]"
+            ]
+          },
+          {
+            "record_id": "S03-R01",
+            "years": [
+              2020,
+              2020
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S03:P07]"
+            ]
+          },
+          {
+            "record_id": "S04-R01",
+            "years": [
+              2020,
+              2020
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S04:P05]"
+            ]
+          },
+          {
+            "record_id": "S05-R01",
+            "years": [
+              2021,
+              2021
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S05:P05]"
+            ]
+          },
+          {
+            "record_id": "S06-R01",
+            "years": [
+              2022,
+              2022
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S06:P01]"
+            ]
+          },
+          {
+            "record_id": "S07-R01",
+            "years": [
+              2022,
+              2022
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S07:P01]"
+            ]
+          },
+          {
+            "record_id": "S09-R01",
+            "years": [
+              2023,
+              2023
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S09:P05]"
+            ]
+          },
+          {
+            "record_id": "S09-R02",
+            "years": [
+              2024,
+              2024
+            ],
+            "lag_years": 0,
+            "anchors": [
+              "[S09:P07]"
+            ]
+          }
+        ]
+      }
+    ],
+    "count_deltas_vs_canonical": {
+      "preprint": {
+        "2016": -1,
+        "2017": 3,
+        "2018": 1,
+        "2020": -1,
+        "2022": -1,
+        "2023": -1,
+        "2024": -1
+      },
+      "online_first": {
+        "2016": -1,
+        "2018": 2,
+        "2019": 2,
+        "2020": -3,
+        "2021": 1,
+        "2022": -1,
+        "2024": -1
+      },
+      "print_issue": {}
+    }
+  },
+  "trend": {
+    "method": "leave_one_out",
+    "dated_eligible_n": 9,
+    "signals": [
+      {
+        "year": 2018,
+        "direction": "fall",
+        "classification": "local_fluctuation",
+        "window": [
+          2016,
+          2017,
+          2018,
+          2019
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "delta_per_year": -0.5,
+        "observed_loo_delta_bounds": [
+          -0.5,
+          0.0
+        ],
+        "record_ids": [
+          "S01-R01"
+        ],
+        "anchors": [
+          "[S01:P01]"
+        ]
+      },
+      {
+        "year": 2019,
+        "direction": "rise",
+        "classification": "local_fluctuation",
+        "window": [
+          2017,
+          2018,
+          2019,
+          2020
+        ],
+        "counts": [
+          0,
+          3
+        ],
+        "delta_per_year": 1.5,
+        "observed_loo_delta_bounds": [
+          1.0,
+          1.5
+        ],
+        "record_ids": [
+          "S02-R01",
+          "S03-R01",
+          "S04-R01"
+        ],
+        "anchors": [
+          "[S02:P01]",
+          "[S03:P07]",
+          "[S04:P05]"
+        ]
+      },
+      {
+        "year": 2020,
+        "direction": "rise",
+        "classification": "robust_candidate",
+        "window": [
+          2018,
+          2019,
+          2020,
+          2021
+        ],
+        "counts": [
+          0,
+          4
+        ],
+        "delta_per_year": 2.0,
+        "observed_loo_delta_bounds": [
+          1.5,
+          2.0
+        ],
+        "record_ids": [
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01"
+        ],
+        "anchors": [
+          "[S02:P01]",
+          "[S03:P07]",
+          "[S04:P05]",
+          "[S05:P05]"
+        ]
+      },
+      {
+        "year": 2022,
+        "direction": "fall",
+        "classification": "local_fluctuation",
+        "window": [
+          2020,
+          2021,
+          2022,
+          2023
+        ],
+        "counts": [
+          4,
+          3
+        ],
+        "delta_per_year": -0.5,
+        "observed_loo_delta_bounds": [
+          -1.0,
+          0.0
+        ],
+        "record_ids": [
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S09-R01"
+        ],
+        "anchors": [
+          "[S02:P01]",
+          "[S03:P07]",
+          "[S04:P05]",
+          "[S05:P05]",
+          "[S06:P01]",
+          "[S07:P01]",
+          "[S09:P05]"
+        ]
+      },
+      {
+        "year": 2023,
+        "direction": "fall",
+        "classification": "local_fluctuation",
+        "window": [
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "counts": [
+          3,
+          2
+        ],
+        "delta_per_year": -0.5,
+        "observed_loo_delta_bounds": [
+          -1.0,
+          0.0
+        ],
+        "record_ids": [
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S09-R01",
+          "S09-R02"
+        ],
+        "anchors": [
+          "[S05:P05]",
+          "[S06:P01]",
+          "[S07:P01]",
+          "[S09:P05]",
+          "[S09:P07]"
+        ]
+      }
+    ],
+    "incomplete_years": [],
+    "interpretation": "descriptive; no significance claim"
+  },
+  "stage_topic_matrix": [
+    {
+      "stage_id": "methods",
+      "topic_id": "field",
+      "count": 4,
+      "stage_n": 4,
+      "share": 1.0,
+      "record_ids": [
+        "S01-R01",
+        "S02-R01",
+        "S03-R01",
+        "S04-R01"
+      ],
+      "anchors": [
+        "[S01:P02]",
+        "[S02:P02]",
+        "[S03:P08]",
+        "[S04:P06]"
+      ]
+    },
+    {
+      "stage_id": "methods",
+      "topic_id": "mapping",
+      "count": 0,
+      "stage_n": 4,
+      "share": 0.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "stage_id": "methods",
+      "topic_id": "transfer",
+      "count": 0,
+      "stage_n": 4,
+      "share": 0.0,
+      "record_ids": [],
+      "anchors": []
+    },
+    {
+      "stage_id": "validation",
+      "topic_id": "field",
+      "count": 2,
+      "stage_n": 5,
+      "share": 0.4,
+      "record_ids": [
+        "S06-R01",
+        "S09-R01"
+      ],
+      "anchors": [
+        "[S06:P02]",
+        "[S09:P06]"
+      ]
+    },
+    {
+      "stage_id": "validation",
+      "topic_id": "mapping",
+      "count": 2,
+      "stage_n": 5,
+      "share": 0.4,
+      "record_ids": [
+        "S05-R01",
+        "S09-R02"
+      ],
+      "anchors": [
+        "[S05:P06]",
+        "[S09:P08]"
+      ]
+    },
+    {
+      "stage_id": "validation",
+      "topic_id": "transfer",
+      "count": 1,
+      "stage_n": 5,
+      "share": 0.2,
+      "record_ids": [
+        "S07-R01"
+      ],
+      "anchors": [
+        "[S07:P02]"
+      ]
+    }
+  ],
+  "evolution": [
+    {
+      "id": "E01",
+      "type": "drift",
+      "status": "verified_structure",
+      "claim": "两个阶段的 thermal refuges 与实测 cooling refuge 可映射到同一操作定义。",
+      "observations": [
+        {
+          "anchor": "[S01:P03]",
+          "quote": "shaded pedestrian stopping points thermal refuges",
+          "term": "thermal refuges",
+          "concept": "行人停留点的实测辐射下降",
+          "context": "辐射负荷实测"
+        },
+        {
+          "anchor": "[S06:P02]",
+          "quote": "A measured cooling refuge was a shaded pedestrian stopping point",
+          "term": "cooling refuge",
+          "concept": "行人停留点的实测辐射下降",
+          "context": "阴影停留点实测"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "E02",
+      "type": "polysemy",
+      "status": "verified_structure",
+      "claim": "cooling refuge 同时指航拍冠层代理和行人高度实测停留点。",
+      "observations": [
+        {
+          "anchor": "[S05:P06]",
+          "quote": "labeled each canopy polygon a cooling refuge from aerial imagery alone",
+          "term": "cooling refuge",
+          "concept": "冠层多边形影像代理",
+          "context": "未在街段实测的航拍测绘"
+        },
+        {
+          "anchor": "[S06:P02]",
+          "quote": "A measured cooling refuge was a shaded pedestrian stopping point",
+          "term": "cooling refuge",
+          "concept": "行人停留点的实测辐射下降",
+          "context": "阴影停留点实测"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "representatives": [
+    {
+      "id": "R01",
+      "record_id": "S01-R01",
+      "stage_id": "methods",
+      "selected": true,
+      "long_tail_first": true,
+      "claim": "S01 是样本内最早的配对阴影街段测量基线。",
+      "anchors": [
+        "[S01:P02]",
+        "[S01:P03]",
+        "[S02:P02]",
+        "[S09:P06]"
+      ],
+      "dimensions": {
+        "method": {
+          "score": 2,
+          "reason": "明确配对与校准",
+          "anchors": [
+            "[S01:P02]"
+          ]
+        },
+        "evidence": {
+          "score": 1,
+          "reason": "有重复路线，缺夜间",
+          "anchors": [
+            "[S01:P02]"
+          ]
+        },
+        "stage_fit": {
+          "score": 2,
+          "reason": "覆盖早期测量基线",
+          "anchors": [
+            "[S01:P03]"
+          ]
+        },
+        "influence": {
+          "score": 2,
+          "reason": "样本内后续研究复用",
+          "anchors": [
+            "[S02:P02]",
+            "[S09:P06]"
+          ]
+        }
+      },
+      "selection_reason": "在早期街段工作中优先选择可复用方法及后续独立复用。无引文库。",
+      "nonselection_reason": null,
+      "errors": []
+    },
+    {
+      "id": "R02",
+      "record_id": "S06-R01",
+      "stage_id": "validation",
+      "selected": true,
+      "long_tail_first": false,
+      "claim": "S06 代表后期把降温避难点定义转化为现场验证的工作。",
+      "anchors": [
+        "[S06:P02]",
+        "[S06:P03]"
+      ],
+      "dimensions": {
+        "method": {
+          "score": 2,
+          "reason": "提供可执行停留点定义",
+          "anchors": [
+            "[S06:P02]"
+          ]
+        },
+        "evidence": {
+          "score": 1,
+          "reason": "单城昼间验证",
+          "anchors": [
+            "[S06:P03]"
+          ]
+        },
+        "stage_fit": {
+          "score": 2,
+          "reason": "连接定义和验证",
+          "anchors": [
+            "[S06:P02]"
+          ]
+        },
+        "influence": {
+          "score": 0,
+          "reason": "后续直接复用未建立",
+          "anchors": []
+        }
+      },
+      "selection_reason": "相对仅遥感测绘，优先覆盖现场操作定义及验证边界。",
+      "nonselection_reason": null,
+      "errors": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G01",
+      "type": "recurring_question",
+      "claimed_status": "supported",
+      "audit_status": "verified_structure",
+      "claim": "样本中行动受限人群能否步行到达阴影多次被问及，仍缺观测结局。",
+      "scope": "行动受限行人，日间阴影目的地",
+      "search": {
+        "where": "逐条审阅全部已纳入街道材料及屋顶反例",
+        "when": "合成 2016–2024 输入",
+        "limits": "封闭提供语料",
+        "queries": [
+          "逐条找缺口及反例，按现象词复核原文段落"
+        ],
+        "checked_record_ids": [
+          "S01-R01",
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S08-R01",
+          "S09-R01",
+          "S09-R02"
+        ],
+        "exclusion_rules": [
+          "地图估算与方案不计为实测",
+          "单场景拟合不计为独立外推",
+          "建筑屋顶不计为行人高度",
+          "不同环境的异质结果保留冲突"
+        ]
+      },
+      "uncertainty": "在提供语料边界内成立，需核验其他实际资料。",
+      "observations": [
+        {
+          "anchor": "[S02:P03]",
+          "quote": "Walkable access was not measured",
+          "role": "open_question",
+          "finding": "提出但未测"
+        },
+        {
+          "anchor": "[S07:P03]",
+          "quote": "forecasts did not measure walking access",
+          "role": "open_question",
+          "finding": "提出但预测未测"
+        }
+      ],
+      "exclusion_checks": [
+        {
+          "anchor": "[S09:P08]",
+          "quote": "without recruiting mobility-limited pedestrians",
+          "criterion": "真实行人样本",
+          "reason": "估算没有招募目标人群"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "G02",
+      "type": "method_failure",
+      "claimed_status": "supported",
+      "audit_status": "verified_structure",
+      "claim": "日间模型在另一沿海街道重现球温失败，样本内独立转移验证仍有缺口。",
+      "scope": "日间沿海街道球温",
+      "search": {
+        "where": "逐条审阅全部已纳入街道材料及屋顶反例",
+        "when": "合成 2016–2024 输入",
+        "limits": "封闭提供语料",
+        "queries": [
+          "逐条找缺口及反例，按现象词复核原文段落"
+        ],
+        "checked_record_ids": [
+          "S01-R01",
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S08-R01",
+          "S09-R01",
+          "S09-R02"
+        ],
+        "exclusion_rules": [
+          "地图估算与方案不计为实测",
+          "单场景拟合不计为独立外推",
+          "建筑屋顶不计为行人高度",
+          "不同环境的异质结果保留冲突"
+        ]
+      },
+      "uncertainty": "在提供语料边界内成立，需核验其他实际资料。",
+      "observations": [
+        {
+          "anchor": "[S07:P02]",
+          "quote": "failed to reproduce measured globe temperature",
+          "role": "failure",
+          "finding": "沿海街段失败"
+        },
+        {
+          "anchor": "[S06:P03]",
+          "quote": "No night-time test or new-city validation",
+          "role": "constraint",
+          "finding": "另一路径只在单城验证"
+        }
+      ],
+      "exclusion_checks": [
+        {
+          "anchor": "[S07:P02]",
+          "quote": "improved the fit in the training corridor",
+          "criterion": "独立外场验证",
+          "reason": "训练路段拟合不能充当外场验证"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "G03",
+      "type": "unresolved_conflict",
+      "claimed_status": "supported",
+      "audit_status": "verified_structure",
+      "claim": "样本内干燥街道发现降温，湿润沿海街道未见降低，差异来源未解决。",
+      "scope": "中午街段球温，干燥与沿海环境",
+      "search": {
+        "where": "逐条审阅全部已纳入街道材料及屋顶反例",
+        "when": "合成 2016–2024 输入",
+        "limits": "封闭提供语料",
+        "queries": [
+          "逐条找缺口及反例，按现象词复核原文段落"
+        ],
+        "checked_record_ids": [
+          "S01-R01",
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S08-R01",
+          "S09-R01",
+          "S09-R02"
+        ],
+        "exclusion_rules": [
+          "地图估算与方案不计为实测",
+          "单场景拟合不计为独立外推",
+          "建筑屋顶不计为行人高度",
+          "不同环境的异质结果保留冲突"
+        ]
+      },
+      "uncertainty": "在提供语料边界内成立，需核验其他实际资料。",
+      "observations": [
+        {
+          "anchor": "[S03:P08]",
+          "quote": "reduced midday globe temperature by 1.2 C",
+          "role": "supports",
+          "finding": "干燥条件下降低"
+        },
+        {
+          "anchor": "[S04:P06]",
+          "quote": "no reduction in midday globe temperature",
+          "role": "contradicts",
+          "finding": "湿润街道未降低"
+        }
+      ],
+      "exclusion_checks": [
+        {
+          "anchor": "[S04:P06]",
+          "quote": "no matched replication controlled both",
+          "criterion": "匹配湿度与风",
+          "reason": "现有比较未同时控制两个变量"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "G04",
+      "type": "coverage_boundary",
+      "claimed_status": "supported",
+      "audit_status": "verified_structure",
+      "claim": "纳入语料支持昼间配对测量，夜间行人热暴露仍缺覆盖。",
+      "scope": "行人高度夜间热暴露",
+      "search": {
+        "where": "逐条审阅全部已纳入街道材料及屋顶反例",
+        "when": "合成 2016–2024 输入",
+        "limits": "封闭提供语料",
+        "queries": [
+          "逐条找缺口及反例，按现象词复核原文段落"
+        ],
+        "checked_record_ids": [
+          "S01-R01",
+          "S02-R01",
+          "S03-R01",
+          "S04-R01",
+          "S05-R01",
+          "S06-R01",
+          "S07-R01",
+          "S08-R01",
+          "S09-R01",
+          "S09-R02"
+        ],
+        "exclusion_rules": [
+          "地图估算与方案不计为实测",
+          "单场景拟合不计为独立外推",
+          "建筑屋顶不计为行人高度",
+          "不同环境的异质结果保留冲突"
+        ]
+      },
+      "uncertainty": "在提供语料边界内成立，需核验其他实际资料。",
+      "observations": [
+        {
+          "anchor": "[S09:P06]",
+          "quote": "compared daytime globe temperature",
+          "role": "covered",
+          "finding": "昼间有比较"
+        },
+        {
+          "anchor": "[S06:P03]",
+          "quote": "No night-time test",
+          "role": "out_of_scope",
+          "finding": "现场验证未做夜间"
+        }
+      ],
+      "exclusion_checks": [
+        {
+          "anchor": "[S08:P02]",
+          "quote": "measured only at the rooftop membrane",
+          "criterion": "行人暴露尺度",
+          "reason": "建筑表面不能提供行人高度的夜间结局"
+        }
+      ],
+      "errors": []
+    }
+  ],
+  "metadata_vs_text_conflicts": [
+    {
+      "record_id": "S03-R01",
+      "field": "canonical",
+      "supplied": 2015,
+      "source_values": [
+        {
+          "year": 2020,
+          "anchor": "[S03:P07]"
+        }
+      ],
+      "metadata_location": "case.json#$/input/materials/0",
+      "reason": "supplied value conflicts with labelled source evidence"
+    },
+    {
+      "record_id": "S03-R01",
+      "field": "category",
+      "supplied": "laboratory assay",
+      "source_values": [
+        {
+          "value": "field comparison",
+          "anchor": "[S03:P04]"
+        }
+      ],
+      "metadata_location": "case.json#$/input/materials/0",
+      "reason": "supplied value conflicts with labelled source evidence"
+    },
+    {
+      "record_id": "S03-R01",
+      "field": "domain",
+      "supplied": "fisheries",
+      "source_values": [
+        {
+          "value": "urban microclimate",
+          "anchor": "[S03:P03]"
+        }
+      ],
+      "metadata_location": "case.json#$/input/materials/0",
+      "reason": "supplied value conflicts with labelled source evidence"
+    }
+  ],
+  "change_log": [
+    "early_checkpoint",
+    "source_inventory",
+    "metric_recomputation",
+    "contract_merge",
+    "consistency_auditor_passed"
+  ],
+  "artifacts": [
+    "report.md",
+    "evidence_matrix.csv",
+    "annual_distribution.csv",
+    "annual_distribution.md",
+    "stage_topic_matrix.csv",
+    "final_reply_brief.md"
+  ]
+}
