@@ -7,8 +7,9 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from common import (FIELDS, FORMATS, YEAR_LABELS, case_identity, clues, contract_info, contract_merge,
-                    digest_bytes, file_hash, inline_records, normalized, paragraph_parts, parse_material, parser,
-                    read_json, read_text, row_text, source_id, write_json, write_text, schema_advisories, year_value)
+                    contract_ref, digest_bytes, file_hash, inline_records, mapped_status, normalized,
+                    paragraph_parts, parse_material, parser, read_json, read_text, required_fields, row_text,
+                    schema_fields, source_id, write_json, write_text, schema_advisories, year_value)
 
 PATH_KEYS = ("path", "file", "filename", "file_path", "source_path", "file_name", "relative_path", "material_path", "attachment")
 ID_KEYS = ("record_id", "paper_id", "publication_id", "id")
@@ -51,7 +52,7 @@ def read_candidate(work, case_id=None):
     return candidate
 
 
-def publish_partial(output, result, reasons):
+def publish_partial(output, result, reasons, work=None, contract=None):
     """Retain the research product even if the final schema cannot describe a failed run."""
     partial = dict(result, status="partial")
     if "run_status" in partial:
@@ -64,18 +65,60 @@ def publish_partial(output, result, reasons):
             previous = previous["entries"]
         items = previous if isinstance(previous, list) else [previous]
         partial[key] = reasons + [v for v in items if v != "consistency_auditor_passed"]
-    write_json(output / "result.json", partial)
+    projected = project_partial(partial, contract)
+    write_json(output / "result.json", projected)
+    if work is not None and projected != partial:
+        write_json(Path(work) / "partial_diagnostics.json",
+                   {"reasons": reasons, "full_result": partial})
 
 
-def checkpoint(output, case_id, contract, reasons, digest=None):
+def project_partial(partial, contract):
+    """Under closed contracts publish only allowed keys; keep full diagnostics elsewhere."""
+    schema = (contract or {}).get("schema") or {}
+    if not schema:
+        return partial
+    fields = schema_fields(schema, schema)
+    adjusted = dict(partial)
+    for key in ("status", "run_status", "uncertainty", "change_log"):
+        if key not in adjusted:
+            continue
+        spec = fields.get(key, {})
+        spec = contract_ref(spec, schema) or spec
+        if key in {"status", "run_status"}:
+            adjusted[key] = mapped_status(adjusted[key], spec)
+        elif isinstance(adjusted[key], list) and spec.get("type") == "string":
+            adjusted[key] = "\n".join(str(item) for item in adjusted[key])
+    return contract_merge(adjusted, schema, schema)
+
+
+def checkpoint(output, case_id, contract, reasons, digest=None, work=None):
     result = {"case_id": case_id, "status": "partial", "sources": [],
               "uncertainty": reasons, "change_log": ["early_checkpoint"]}
     if digest:
         result["sources"] = [{"source_id": source["source_id"], "path": source["path"],
                               "status": source["status"]} for source in digest["sources"]]
-    result = contract_merge(result, contract["schema"], contract["schema"])
-    result.update(case_id=case_id, status="partial", uncertainty=reasons, change_log=["early_checkpoint"])
-    write_json(output / "result.json", result)
+    schema = contract["schema"]
+    merged = contract_merge(result, schema, schema)
+    fields = schema_fields(schema, schema)
+    closed = (contract_ref(schema, schema) or schema).get("additionalProperties") is False
+    updates = {"case_id": case_id, "status": "partial", "uncertainty": reasons,
+               "change_log": ["early_checkpoint"]}
+    dropped = []
+    for key, value in updates.items():
+        if closed and key not in fields:
+            dropped.append(key)
+            continue
+        spec = fields.get(key, {})
+        spec = contract_ref(spec, schema) or spec
+        if key == "status":
+            value = mapped_status(value, spec)
+        elif isinstance(value, list) and spec.get("type") == "string":
+            value = "\n".join(str(item) for item in value)
+        merged[key] = value
+    write_json(output / "result.json", merged)
+    if work is not None and dropped:
+        write_json(Path(work) / "partial_diagnostics.json",
+                   {"reasons": reasons, "omitted_keys": dropped, "full_result": result})
 
 
 def inventory(root, controls):
@@ -296,9 +339,166 @@ def summary(digest):
     return "\n".join(lines) + "\n"
 
 
+def recommended_stages(digest):
+    years = set()
+    for record in digest["records"]:
+        for basis in ("canonical", "print_issue", "online_first", "preprint"):
+            values = {item["year"] for item in record["year_clues"].get(basis, [])}
+            if len(values) == 1:
+                years.add(next(iter(values)))
+                break
+    if not years:
+        return []
+    ordered = sorted(years)
+    low, high = ordered[0], ordered[-1]
+    if high - low <= 1:
+        return [{"id": "stage_all", "label": "", "start_year": low, "end_year": high, "reason": ""}]
+    mid = ordered[(len(ordered) - 1) // 2]
+    return [{"id": "stage_early", "label": "", "start_year": low, "end_year": mid, "reason": ""},
+            {"id": "stage_late", "label": "", "start_year": mid + 1, "end_year": high, "reason": ""}]
+
+
+def contract_shell(spec, root, depth=0):
+    spec = contract_ref(spec, root) or spec
+    if not isinstance(spec, dict) or depth > 6:
+        return None
+    kind = spec.get("type")
+    if kind == "object" or "properties" in spec:
+        fields = schema_fields(spec, root)
+        return {key: contract_shell(fields.get(key, {}), root, depth + 1)
+                for key in sorted(required_fields(spec, root))}
+    if kind == "array":
+        return []
+    if kind in {"integer", "number", "boolean"} or "enum" in spec:
+        return None
+    return ""
+
+
+def build_payload_skeleton(digest):
+    """Structure-only scaffold. Semantic fields stay empty; guidance lives in _skeleton_guide."""
+    records = digest["records"]
+    record_ids = [row["record_id"] for row in records]
+    conflict_fields = {}
+    for conflict in digest["metadata_vs_text_conflicts"]:
+        conflict_fields.setdefault(conflict["record_id"], set()).add(conflict["field"])
+    screening, extracts, resolutions = [], [], []
+    seen_works = {}
+    for row in records:
+        rid = row["record_id"]
+        entry = {"record_id": rid, "decision": "unreadable" if row["status"] == "unreadable" else "",
+                 "reason": "", "anchors": []}
+        if row["work_id"] in seen_works:
+            entry["duplicate_of"] = seen_works[row["work_id"]]
+            entry["duplicate_reason"] = ""
+        else:
+            seen_works[row["work_id"]] = rid
+        screening.append(entry)
+        if row["status"] != "unreadable":
+            extracts.append({"record_id": rid, "fields": {}, "limitations": []})
+        for basis, clue_rows in row["year_clues"].items():
+            distinct = {item["year"] for item in clue_rows}
+            if len(distinct) > 1 or basis in conflict_fields.get(rid, set()):
+                resolutions.append({"record_id": rid, "basis": basis, "year": None,
+                                    "anchor": clue_rows[0]["anchor"] if clue_rows else "",
+                                    "quote": "", "reason": ""})
+    schema = digest["contract"]["schema"]
+    system_keys = {"case_id", "status", "run_status", "input_id", "sources", "uncertainty", "change_log",
+                   "artifacts", "report", "research_product", "main_result", "annual_counts", "topic_evolution",
+                   "representative_works", "research_gaps", "annual_distribution", "basis_sensitivity", "trend",
+                   "stage_topic_matrix", "evolution", "representatives", "gaps", "metadata_vs_text_conflicts",
+                   "evidence_matrix", "research_question"}
+    contract_values = {key: contract_shell(spec, schema)
+                       for key, spec in schema_fields(schema, schema).items()
+                       if key in required_fields(schema, schema) and key not in system_keys}
+    task_lines = [line.strip("# \n") for line in digest["task"].splitlines() if line.strip()]
+    stages = recommended_stages(digest)
+    undated = [row["record_id"] for row in records
+               if not any(row["year_clues"].get(basis) for basis in YEAR_LABELS)]
+    guide = {
+        "how_to": [
+            "复制本文件为 analysis_payload.json，用真实原文证据逐项填全空字符串、空数组与 null 后再运行第 2 步。",
+            "本指南只给结构、枚举与真实记录提示，不含任何结论；正式字段一律留空，禁止照抄示例值。",
+            "全部核查完成后才可把 status 改为 complete；残留空字段或占位文本会被审计拦截并保持 partial。",
+            "anchors 必须取自对应记录的 anchors 列表；quote 必须是锚点原文中的连续短句。",
+        ],
+        "research_question_hint": (task_lines[0] if task_lines else "")[:200],
+        "observed_year_span": [stages[0]["start_year"], stages[-1]["end_year"]] if stages else None,
+        "recommended_stages": stages,
+        "undated_records": undated,
+        "records": [{"record_id": row["record_id"], "work_id": row["work_id"], "status": row["status"],
+                     "year_clues": {basis: sorted({item["year"] for item in values})
+                                    for basis, values in row["year_clues"].items() if values},
+                     "conflict_fields": sorted(conflict_fields.get(row["record_id"], set())),
+                     "sample_anchors": row["anchors"][:3], "total_anchors": len(row["anchors"])}
+                    for row in records],
+        "field_shapes": {
+            "scope": {"where": "", "when": "", "limits": "", "queries": [], "inclusion": [], "exclusion": []},
+            "screening_entry": {"record_id": "", "decision": "", "reason": "", "anchors": []},
+            "duplicate_extra": {"duplicate_of": "", "duplicate_reason": ""},
+            "year_resolution_entry": {"record_id": "", "basis": "", "year": None, "anchor": "",
+                                      "quote": "", "reason": ""},
+            "evidence_extraction_entry": {"record_id": "", "fields": {
+                "method": {"value": "", "anchor": "", "quote": ""}}, "limitations": []},
+            "evidence_field_keys": ["method", "object", "scale", "outcome", "unit", "sample", "effect",
+                                    "validation"],
+            "stage_entry": {"id": "", "label": "", "start_year": None, "end_year": None, "reason": ""},
+            "topic_entry": {"id": "", "label": "", "definition": ""},
+            "topic_assignment_entry": {"record_id": "", "topic_id": "", "anchors": [], "reason": ""},
+            "trend_claim_entries": [
+                {"id": "", "type": "annual_count", "basis": "", "year": None, "count": None,
+                 "claim": "", "anchors": []},
+                {"id": "", "type": "peak_shift", "from_basis": "", "to_basis": "", "from_years": [],
+                 "to_years": [], "claim": "", "anchors": []},
+                {"id": "", "type": "temporal_signal", "year": None, "direction": "", "classification": "",
+                 "claim": "", "anchors": []},
+            ],
+            "evolution_claim_entry": {"id": "", "type": "", "claim": "", "mechanism": "", "boundary": "",
+                                      "comparison_axis": "", "from_topics": [], "to_topics": [],
+                                      "observations": [{"anchor": "", "quote": "", "term": "",
+                                                        "concept": "", "context": ""}]},
+            "representative_entry": {"id": "", "record_id": "", "stage_id": "", "selected": None,
+                                     "claim": "", "selection_reason": "", "nonselection_reason": "",
+                                     "long_tail_first": False,
+                                     "priority_evidence": {"scope": "", "anchor": "", "quote": ""},
+                                     "dimensions": {key: {"score": None, "reason": "", "anchors": []}
+                                                    for key in ("method", "evidence", "stage_fit", "influence")}},
+            "gap_entry": {"id": "", "type": "", "status": "", "claim": "", "scope": "", "uncertainty": "",
+                          "comparison_axis": "",
+                          "search": {"where": "", "when": "", "limits": "", "queries": [],
+                                     "checked_record_ids": record_ids, "exclusion_rules": []},
+                          "observations": [{"anchor": "", "quote": "", "finding": "", "role": ""}],
+                          "exclusion_checks": [{"anchor": "", "quote": "", "criterion": "", "reason": ""}]},
+        },
+        "enums": {
+            "screening_decision": ["include", "exclude", "duplicate", "unreadable", "uncertain"],
+            "year_basis": ["canonical", "preprint", "online_first", "print_issue"],
+            "trend_claim_type": ["annual_count", "peak_shift", "temporal_signal"],
+            "evolution_type": ["emergence", "merge", "split", "decline", "drift", "polysemy", "continuity"],
+            "comparison_axis": ["operational_definition", "method", "object", "outcome", "scale", "mechanism"],
+            "gap_type": ["recurring_question", "method_failure", "unresolved_conflict", "coverage_boundary"],
+            "gap_status": ["supported", "candidate", "undetermined"],
+            "gap_roles": {"recurring_question": ["open_question"], "method_failure": ["failure", "constraint"],
+                          "unresolved_conflict": ["supports", "contradicts"],
+                          "coverage_boundary": ["covered", "out_of_scope"]},
+            "dimension_score": [0, 1, 2],
+        },
+        "contract_required_keys": sorted(contract_values),
+    }
+    return {"status": "partial", "research_question": "",
+            "scope": {"where": "", "when": "", "limits": "", "queries": [], "inclusion": [], "exclusion": []},
+            "screening": screening, "year_resolutions": resolutions, "incomplete_years": [],
+            "evidence_extractions": extracts, "stages": [], "topics": [], "topic_assignments": [],
+            "topic_omissions": {}, "trend_claims": [], "evolution_claims": [], "representatives": [],
+            "representative_omissions": {}, "gaps": [], "uncertainty": [],
+            "contract_values": contract_values, "_skeleton_guide": guide}
+
+
 def main():
     cli = parser(__doc__, include_input=True, include_output=True)
     cli.add_argument("--pdf-excerpts", type=Path, help="Optional JSON with manually verified page excerpts")
+    cli.add_argument("--emit-skeleton", action="store_true",
+                     help="Explicitly request the payload skeleton (always written by default)")
+    cli.add_argument("--skeleton-out", type=Path, help="Skeleton destination path")
     args = cli.parse_args()
     root = args.input_dir
     case_path = root / "case.json"
@@ -317,9 +517,10 @@ def main():
 
     def save_progress(reasons, digest=None):
         if prior:
-            publish_partial(args.output_dir, prior["result"], ["Prior analysis pending revalidation"] + reasons)
+            publish_partial(args.output_dir, prior["result"], ["Prior analysis pending revalidation"] + reasons,
+                            work=args.work_dir, contract=contract)
         else:
-            checkpoint(args.output_dir, case_id, contract, reasons, digest)
+            checkpoint(args.output_dir, case_id, contract, reasons, digest, work=args.work_dir)
 
     save_progress(["Source inventory pending"])
     paths, other = inventory(root, {case_path, task_path})
@@ -387,13 +588,16 @@ def main():
               "metadata_vs_text_conflicts": conflicts}
     write_json(args.work_dir / "corpus_digest.json", digest)
     write_text(args.work_dir / "corpus_summary.md", summary(digest))
+    skeleton_path = args.skeleton_out or args.work_dir / "analysis_payload_skeleton.json"
+    write_json(skeleton_path, build_payload_skeleton(digest))
     reasons = ["Screening and synthesis pending"] + [item["issue"] for item in digest["issues"]]
     reasons.extend(f'{item["source_id"]} {item["status"]}: {item["warning"]}'
                    for item in sources if item["status"] != "readable")
     if conflicts:
         reasons.append(f"{len(conflicts)} supplied metadata conflicts require source-based review")
     save_progress(reasons, digest)
-    print(f"Checkpoint written; {len(sources)} sources, {len(records)} records, {len(conflicts)} conflicts")
+    print(f"Checkpoint written; {len(sources)} sources, {len(records)} records, {len(conflicts)} conflicts; "
+          f"skeleton {skeleton_path}")
 
 
 if __name__ == "__main__":

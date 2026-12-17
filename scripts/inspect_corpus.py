@@ -25,32 +25,69 @@ def passages(digest, args):
         yield ref, row, conflicts.get(ref, [])
 
 
+def passage_block(ref, row, notes):
+    lines = [f'{ref} {row["record_id"]} {row["path"]} — {row["locator"]} ({row["origin"]})']
+    lines.extend("Conflict: " + note for note in notes)
+    lines.append(row["text"])
+    return "\n".join(lines) + "\n\n"
+
+
+def emit(chunks, args, summary_mode, empty_message):
+    """Hard-bound stdout to --max-chars, reserving room for the pagination hint."""
+    limit = args.limit if args.limit is not None else (60 if summary_mode else 10)
+    budget = args.max_chars - 80
+    pieces, total, shown, next_index = [], 0, 0, None
+    for index, chunk in enumerate(chunks):
+        if index < args.offset:
+            continue
+        if shown >= limit:
+            next_index = index
+            break
+        if total + len(chunk) > budget:
+            if shown == 0:
+                marker = "[chunk truncated]\n"
+                pieces.append(chunk[:budget - len(marker)].rstrip("\n") + "\n" + marker)
+                shown = 1
+                next_index = index + 1
+            else:
+                next_index = index
+            break
+        pieces.append(chunk)
+        total += len(chunk)
+        shown += 1
+    if not pieces:
+        print(empty_message)
+        return
+    body = "".join(pieces)
+    if next_index is not None:
+        hint = f"More content available with --offset {next_index} --max-chars {args.max_chars}"
+        if summary_mode:
+            hint += " --summary"
+        body = body.rstrip("\n") + "\n" + hint + "\n"
+    print(body, end="")
+
+
 def main():
     cli = parser(__doc__)
     cli.add_argument("--record", help="Record ID, e.g. S01-R01")
     cli.add_argument("--source", help="Source ID or path relative to input")
     cli.add_argument("--search", help="Literal text with PDF typography normalization")
     cli.add_argument("--conflicts", action="store_true", help="Only passages disputing supplied labels")
+    cli.add_argument("--summary", action="store_true", help="Page through corpus_summary.md")
+    cli.add_argument("--max-chars", type=int, default=3500, help="Hard stdout character budget")
     cli.add_argument("--offset", type=int, default=0)
-    cli.add_argument("--limit", type=int, default=10)
+    cli.add_argument("--limit", type=int, default=None)
     args = cli.parse_args()
-    if args.limit < 1 or args.offset < 0:
-        cli.error("Use a positive limit and nonnegative offset")
+    if (args.limit is not None and args.limit < 1) or args.offset < 0 or args.max_chars < 200:
+        cli.error("Use a positive limit, nonnegative offset and --max-chars >= 200")
+    if args.summary:
+        path = args.work_dir / "corpus_summary.md"
+        lines = path.read_text(encoding="utf-8").splitlines(keepends=True) if path.is_file() else []
+        emit(lines, args, True, "No summary content at this offset.")
+        return
     digest = read_json(args.work_dir / "corpus_digest.json")
-    shown = 0
-    for n, (ref, row, notes) in enumerate(passages(digest, args)):
-        if n < args.offset:
-            continue
-        if shown == args.limit:
-            print(f"More matches available with --offset {n}")
-            break
-        print(f'{ref} {row["record_id"]} {row["path"]} — {row["locator"]} ({row["origin"]})')
-        for note in notes:
-            print("Conflict:", note)
-        print(row["text"], end="\n\n")
-        shown += 1
-    if not shown:
-        print("No matching passages in the extracted text at this offset.")
+    chunks = (passage_block(ref, row, notes) for ref, row, notes in passages(digest, args))
+    emit(chunks, args, False, "No matching passages in the extracted text at this offset.")
 
 
 if __name__ == "__main__":

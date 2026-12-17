@@ -1,17 +1,23 @@
 ---
 name: research-trend-evidence
-description: 面向给定科研任务与文献材料，执行年度趋势、主题演化、阶段代表作和有证据边界的研究空白分析，生成可复算的证据矩阵、报告与契约结果。
+description: Audits a provided literature corpus for four-basis publication trends, lag sensitivity, topic evolution, drift/polysemy, stage representatives and exclusion-evidenced research gaps with source anchors and contract compilation (研究前沿趋势、时间演化、代表作与研究空白分析). Use when tasks ask for trend analysis, literature screening, review synthesis, topic evolution, representative selection or gap identification over /input materials. Do not use for single-paper translation, grammar proofreading or pure chart plotting without corpus screening.
 ---
 
 # 研究前沿与趋势分析
 
-适用于有材料或明确检索范围的综述、系统筛选、趋势分析与选题评估。
-仅提取单篇字段时按原任务处理。封闭语料不能证明全球首创、因果或检索完整性。
-正式运行以实际案例、任务和原文为准。合成示例只用于验证安装。
-预算为 64 次模型请求、900 秒、每次最多 16384 tokens。先保存有依据的结果，再补齐细节。
-使用 Python 3.9+ 和标准库。可选 PDF 工具及安装说明见 [README](README.md)。
-从 /skills/weekly-skill 或当前 SKILL.md 所在目录运行命令。输入只读。
-工作文件写到 /app/work，交付文件写到 /app/output。每个案例使用独立目录。
+许可 MIT（见 LICENSE）。使用 Python 3.9+ 标准库运行；可选 PDF 工具与安装见 [README](README.md)。
+输入 /input 只读，严禁改写。工作文件写 /app/work，交付文件写 /app/output，每个案例独立目录。
+预算为 64 次模型请求、900 秒、单轮路由有效输出上限 4096 tokens。
+单次工具参数写入（analysis_payload.json、answer.md）控制在 3000 tokens 以内，分次编辑。
+最终答复按 final_reply_brief.md 控制在 400 tokens 内；禁止把大报告或原文整段贴入对话。
+适用于有材料或明确检索范围的综述、系统筛选、趋势分析与选题评估；封闭语料不能证明全球首创、因果或检索完整性。
+正式运行以实际案例、任务和原文为准；合成示例只用于验证安装。先保存有依据的结果，再补齐细节。
+
+## 0. 无状态命令范式
+
+每个代码块首行自举路径变量，跨回合不依赖工作目录。不使用 cd、裸 cat 或 set -e。
+读长文件一律用 inspect_corpus.py 分页（--summary/--record/--search 配 --max-chars 与 --offset）。
+脚本、Schema 与资源一律经 "$S/..." 绝对引用；退出码 2 表示保留 partial，按诊断修复后重跑。
 
 ## 1. 核对任务、清点材料、逐条筛选
 
@@ -20,25 +26,30 @@ description: 面向给定科研任务与文献材料，执行年度趋势、主�
 分开记录实际执行的检索、对给定语料的筛查、拟议检索及尚未完成的验证。
 
 ```sh
-cd /skills/weekly-skill
-python3 -B scripts/corpus_digest.py
-cat /app/work/corpus_summary.md
-python3 -B scripts/inspect_corpus.py --conflicts
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+I="${INPUT_DIR:-/input}"; W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+python3 -B "$S/scripts/corpus_digest.py" --input-dir "$I" --work-dir "$W" --output-dir "$O" --emit-skeleton
+python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --summary --max-chars 3500
+python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --conflicts --limit 10 --max-chars 3500
 ```
 
-第 1 步先写 partial 的 result.json，保留 case_id。摘要按记录列出年份、原文入口和问题。
+第 1 步先写 partial 的 result.json（保留 case_id），并生成 $W/analysis_payload_skeleton.json。
+骨架预填全部 record_id、待裁决年份槽位与契约必填空壳；_skeleton_guide 给推荐 stages、字段示例与枚举。
+骨架的正式字段一律留空；复制为 $W/analysis_payload.json 后逐项用原文证据填全，禁止照抄示例或留占位文本。
 corpus_digest.json 保留全量 anchors、records、sources、contract 和 metadata_vs_text_conflicts。
 锚点如 [S01:P02]，定位由 path、locator、origin 给出。一个来源可含多条记录。
-按需组合以下过滤条件。替换成实际记录、来源和检索词，使用 --offset 与 --limit 分页。
+按需组合过滤条件，替换成实际记录、来源和检索词，用 --offset 与 --limit 分页。
 
 ```sh
-python3 -B scripts/inspect_corpus.py --record S01-R01
-python3 -B scripts/inspect_corpus.py --source S01 --search "Published online" --limit 5
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+W="${WORK_DIR:-/app/work}"
+python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --record S01-R01 --max-chars 3500
+python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --source S01 --search "Published online" --limit 5 --max-chars 3500
 ```
 
 核读原文和参考文献边界。核对 DOI、题名、作者、对象和版本，防止把文内引文当成本篇。
 标签与原文冲突时列出两者、原文位置、判定依据和影响。清单标签不能单独证明事实。
-按 [中间结构](schemas/analysis_payload.schema.json) 写 /app/work/analysis_payload.json。
+按 [中间结构](schemas/analysis_payload.schema.json) 编辑 $W/analysis_payload.json。
 先填 status、research_question、scope、screening、uncertainty。status 取 partial 或 complete。
 scope 填 where、when、limits 及数组 queries、inclusion、exclusion，给真实执行范围和检索式。
 逐条填 record_id、decision、reason、anchors。重复项指向已纳入的 duplicate_of，解释版本关系。
@@ -57,10 +68,12 @@ evidence_extractions 按记录写 fields，各字段给 value、anchor、quote�
 ## 2. 复算年份与时滞
 
 ```sh
-python3 -B scripts/trend_metrics.py
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+W="${WORK_DIR:-/app/work}"
+python3 -B "$S/scripts/trend_metrics.py" --work-dir "$W" --json
 ```
 
-核查 trend_metrics.json 的 screening_issues、year_issues、record_years 和各口径分母。
+stdout 为结构化摘要；核查 trend_metrics.json 的 screening_issues、year_issues、record_years 和各口径分母。
 basis 取 canonical、preprint、online_first、print_issue。先用任务指定的原文日期。
 主口径缺省用明确出版年，其次依次取卷期、在线、预印本。未知年份单列。
 需要裁决时在 year_resolutions 填 record_id、basis、year、anchor、含年份的 quote、reason。
@@ -71,6 +84,7 @@ basis 取 canonical、preprint、online_first、print_issue。先用任务指定
 有日期时至少写一条 trend_claims。每条给唯一 id、claim、anchors 和 type。
 annual_count 填 basis、year、count。peak_shift 填 from_basis、to_basis、from_years、to_years，引用两侧峰值。
 temporal_signal 填 year、direction、classification，逐项匹配 temporal_signals.signals。
+残留 TODO、TBD、placeholder 或待填文本会被拦截；空 reason/quote/anchors 同样无法通过。
 
 ## 3. 审查主题演化、代表作和研究空白
 
@@ -105,41 +119,52 @@ supported 要查遍纳入记录，给至少两项独立工作和有引句的排�
 整类无可靠结果时写 evolution_limitation、representative_limitation 或 gap_limitation。
 
 ```sh
-python3 -B scripts/evolution_audit.py
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+W="${WORK_DIR:-/app/work}"
+python3 -B "$S/scripts/evolution_audit.py" --work-dir "$W" --json
 ```
 
-按 evolution_audit.json 的 issues 修正条目。核对阶段主题矩阵、长尾优先权与反例。
-verified_claims_snippet.md 提供通过结构核对的行。仍需独立判断证据是否支持语义与因果方向。
+stdout 给 structured_issues 与 patch_hints（合法枚举与缺失键提示）。按提示修正条目后重跑。
+核对阶段主题矩阵、长尾优先权与反例。verified_claims_snippet.md 提供通过结构核对的行。
+脚本只核验结构、引句和数值；仍需独立判断证据是否支持语义与因果方向。
 
 ## 4. 编写报告并映射原契约
 
-参照 [模板](resources/report_template.md) 写 /app/work/answer.md，保留以下四个二级标题。
-「研究范围与筛选」「材料事实」「合理推断」「无法确定」。
+参照 [模板](resources/report_template.md) 写 $W/answer.md，保留四个二级标题。
+「研究范围与筛选」「材料事实」「合理推断」「无法确定」；可加序号前缀或用英文别名。
+模板中的 [Sxx:Pyy] 是非法占位锚点，必须替换为真实锚点；照抄会被第 5 步拦截。
 在正文解释峰值、演化依据、代表作选择、冲突、排除证据及外推限制。关键事实回链原文。
 情景提案列对照、资源、评价标准和失败条件。明确哪些实验或检索尚未执行。
 每项趋势、演化、入选代表作和空白各占一行，含原句、全部对应锚点及如 <!-- claim:T01 --> 的标记。
 id 全局唯一，只用英文字母、数字、下划线、短横线。可复制片段或用下列命令补缺行。
+answer.md 尚未创建时可加 --scaffold-answer 生成含真实数字与已验 claim 行的四节初稿，再人工补全。
 按原契约在 contract_values 提供特殊结构。自定义 evidence_matrix 每条记录保留唯一 record_id。
 逐项复核 text_spec 与 advisory_issues。正式结果优先满足原契约，保持真实状态和案例标识。
 
 ```sh
-python3 -B scripts/contract_compiler.py --append-missing-claims
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+python3 -B "$S/scripts/contract_compiler.py" --work-dir "$W" --output-dir "$O" --answer-file "$W/answer.md" --scaffold-answer --append-missing-claims
 ```
 
-编译时已交付完整待审 partial。补行会写回 answer.md，已有标记需人工核对。省略选项可保持原稿。
-检查 report.md 中的四口径峰值、匹配时滞、阶段主题份额及来源定位。
+编译时已交付完整待审 partial；封闭契约（additionalProperties 为 false）只写契约允许键，
+全量诊断另存 $W/partial_diagnostics.json。补行会写回 answer.md，已有标记需人工核对。
+--scaffold-answer 绝不覆盖已有非空 answer.md。检查 report.md 的峰值、时滞、错标、时间信号、代表作与空白表。
 如任务要求可编辑 Office、幻灯片或图示，同时保存真实渲染的 PDF 或 PNG 预览。
 
 ## 5. 审计并交付
 
 ```sh
-python3 -B scripts/consistency_auditor.py
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
+W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+python3 -B "$S/scripts/consistency_auditor.py" --work-dir "$W" --output-dir "$O" --json
 ```
 
 七项依次检查契约与身份、筛选与定位、年份复算、报告引证、演化与空白、产物一致性、状态与限制。
-退出 0 即发布，证据不足仍可为 partial。退出 2 保留部分成果及失败原因，读 consistency_audit.json。
+退出 0 即发布，证据不足仍可为 partial。退出 2 保留部分成果；读 stdout JSON 的 gates 与 next_action 精准修复。
 改原文摘录从第 1 步重跑，改 payload 从第 2 步重跑，只改答案从第 4 步重跑。
-核读 /app/output/result.json、report.md、final_reply_brief.md 及三张 CSV 后，引用实际路径和未决项。
+最后读 $O/final_reply_brief.md（已凝练峰值、时滞、错标、演化、代表作、空白与产物路径）作最终答复。
+需要细节时用 inspect_corpus 分页或读 report.md 局部，不要整文件贴入对话。
 
 | 异常 | 处置 |
 |---|---|
@@ -147,4 +172,5 @@ python3 -B scripts/consistency_auditor.py
 | PDF 或编码失败 | 复核原件和页码。已核读摘录按 README 的 --pdf-excerpts 补录，有限 OCR 需披露 |
 | 附件无文本或空页 | 检查是否影响结论，关键证据缺失主动标 partial |
 | 年份歧义、同名异义、证据相反 | 保留竞争解释、证据位置和需补查条件 |
+| 审计退出 2 | 按 gates/next_action 修复对应步骤；产物保持 partial，不空壳覆写 |
 | 超量、权限不足、时间将尽 | 分批保存，明确未读范围、失败步骤、原因和影响 |

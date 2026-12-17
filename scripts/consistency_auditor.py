@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from common import (ANCHOR, BASES, contract_ref, csv_cell, digest_bytes, normalized, parser,
-                    read_json, write_json, write_text)
+                    payload_dict, payload_list, placeholder_paths, read_json, write_json, write_text)
 from contract_compiler import (ARTIFACTS, EVIDENCE_COLUMNS, evidence_rows, format_metadata,
                                make_brief, proposed_status, result_object)
 from corpus_digest import checkpoint, publish_partial, read_candidate
@@ -16,6 +16,12 @@ from evolution_audit import (MATRIX_COLUMNS, checked_claims, calculate as evolut
 from trend_metrics import ANNUAL_COLUMNS, calculate as metric_calculate
 
 HEADINGS = ("研究范围与筛选", "材料事实", "合理推断", "无法确定")
+HEADING_ALIASES = {
+    "研究范围与筛选": ("Scope and Screening", "Scope & Screening"),
+    "材料事实": ("Material Facts", "Evidence Facts", "Facts from Materials"),
+    "合理推断": ("Reasoned Inference", "Reasoned Inferences", "Reasonable Inference"),
+    "无法确定": ("Cannot Determine", "Undetermined", "Open Uncertainties"),
+}
 NAMES = ("contract_and_identity", "screening_and_provenance", "year_counts_and_sensitivity",
          "report_claims_and_anchors", "evolution_representatives_and_gaps",
          "artifacts_and_recomputation", "status_and_uncertainty")
@@ -73,7 +79,7 @@ def schema_issues(value, spec, root, path="$", depth=0, require_all=True):
     if isinstance(value, dict):
         properties = spec.get("properties", {})
         patterns = spec.get("patternProperties", {})
-        required = set(spec.get("required", properties if require_all else []))
+        required = set(spec.get("required", []))
         errors.extend(f"{path}/{key}: missing contract field" for key in sorted(required - value.keys()))
         for key, item in value.items():
             matches = [sub for pattern, sub in patterns.items() if re.search(pattern, key)]
@@ -104,15 +110,22 @@ def schema_issues(value, spec, root, path="$", depth=0, require_all=True):
     size_keys = (("minItems", "maxItems") if isinstance(value, list) else
                  ("minProperties", "maxProperties") if isinstance(value, dict) else
                  ("minLength", "maxLength") if isinstance(value, str) else ())
-    if size_keys and (len(value) < spec.get(size_keys[0], 0) or len(value) > spec.get(size_keys[1], len(value))):
-        errors.append(path + ": contract length out of range")
+    if size_keys:
+        min_val, max_val = spec.get(size_keys[0]), spec.get(size_keys[1])
+        if ((isinstance(min_val, int) and len(value) < min_val) or
+                (isinstance(max_val, int) and len(value) > max_val)):
+            errors.append(path + ": contract length out of range")
     if type(value) in {int, float}:
-        if (value < spec.get("minimum", value) or value > spec.get("maximum", value) or
-            ("exclusiveMinimum" in spec and value <= spec["exclusiveMinimum"]) or
-            ("exclusiveMaximum" in spec and value >= spec["exclusiveMaximum"])):
+        minimum, maximum = spec.get("minimum"), spec.get("maximum")
+        exclusive_min, exclusive_max = spec.get("exclusiveMinimum"), spec.get("exclusiveMaximum")
+        if ((isinstance(minimum, (int, float)) and value < minimum) or
+                (isinstance(maximum, (int, float)) and value > maximum) or
+                (isinstance(exclusive_min, (int, float)) and value <= exclusive_min) or
+                (isinstance(exclusive_max, (int, float)) and value >= exclusive_max)):
             errors.append(path + ": contract number out of bounds")
-        if "multipleOf" in spec and spec["multipleOf"] > 0:
-            ratio = value / spec["multipleOf"]
+        multiple = spec.get("multipleOf")
+        if isinstance(multiple, (int, float)) and multiple > 0:
+            ratio = value / multiple
             if abs(ratio - round(ratio)) > 1e-9:
                 errors.append(path + ": number violates multipleOf")
     return errors
@@ -133,7 +146,8 @@ def check_contract(result, digest):
 
 def check_screening(digest, metrics, payload):
     errors = list(metrics["screening_issues"])
-    scope = payload.get("scope", {})
+    errors.extend("Unfilled skeleton text at " + path for path in placeholder_paths(payload))
+    scope = payload_dict(payload, "scope")
     if (not present(payload.get("research_question")) or not isinstance(scope, dict) or
         not all(present(scope.get(key)) for key in ("where", "when", "limits")) or
         not all(isinstance(scope.get(key), list) and scope[key] and all(present(item) for item in scope[key])
@@ -150,7 +164,7 @@ def check_screening(digest, metrics, payload):
             errors.append("orphan or unlocatable source anchor")
             break
     seen = set()
-    extracts = payload.get("evidence_extractions", [])
+    extracts = payload_list(payload, "evidence_extractions")
     if not isinstance(extracts, list):
         errors.append("evidence_extractions must be an array")
         return errors
@@ -191,7 +205,9 @@ def check_report(answer, digest, payload, metrics, evolution):
     index = digest["anchors"]
     errors = []
     for heading in HEADINGS:
-        if not re.search(r"^#{1,6} " + heading + r"\s*$", answer, re.M):
+        alternatives = "|".join(re.escape(name) for name in (heading,) + HEADING_ALIASES[heading])
+        if not re.search(r"^#{1,6}[ \t]+(?:\d+[.、)．][ \t]*)?(?:" + alternatives + r")[ \t]*$",
+                         answer, re.M | re.I):
             errors.append("report missing section " + heading)
     invalid = sorted({ref for ref in ANCHOR.findall(answer) if ref not in index})
     if invalid:
@@ -330,10 +346,12 @@ def check_status(candidate, digest, metrics, payload):
 def main():
     cli = parser(__doc__, include_output=True)
     cli.add_argument("--payload", type=Path)
+    cli.add_argument("--json", action="store_true", help="Print structured gate diagnostics")
     args = cli.parse_args()
     work, out = args.work_dir, args.output_dir
     payload_path = args.payload or work / "analysis_payload.json"
     digest = metrics = None
+    evolution = payload = None
     candidate = read_candidate(work)
     try:
         digest = read_json(work / "corpus_digest.json")
@@ -371,14 +389,32 @@ def main():
         notes = [f'Gate {n} {gate["gate"]}: ' + "; ".join(gate["errors"])
                  for n, gate in enumerate(gates, 1) if not gate["passed"]]
         if candidate:
-            publish_partial(out, candidate["result"], notes)
+            publish_partial(out, candidate["result"], notes, work=work,
+                            contract=digest["contract"] if digest else None)
             if isinstance(candidate.get("notes"), list):
                 notes.extend(item for item in candidate["notes"] if isinstance(item, str))
         elif digest:
-            checkpoint(out, digest["case_id"], digest["contract"], notes, digest)
+            checkpoint(out, digest["case_id"], digest["contract"], notes, digest, work=work)
         if isinstance(metrics, dict) and "included_n" in metrics and digest:
-            write_text(out / "final_reply_brief.md", make_brief({"status": "partial"}, digest, metrics, notes))
-    print(f'{sum(gate["passed"] for gate in gates)}/7 gates passed')
+            write_text(out / "final_reply_brief.md",
+                       make_brief({"status": "partial"}, digest, metrics, notes, evolution, payload))
+    if args.json:
+        steps = {1: "核对 case.json 契约与身份后从第 1 步重跑",
+                 2: "补全 screening/scope/证据引句后从第 2 步重跑",
+                 3: "修正 year_resolutions 与年份口径后从第 2 步重跑",
+                 4: "修正 answer.md 章节、claim 行与锚点后从第 4 步重跑",
+                 5: "修正演化/代表作/空白条目后从第 3 步重跑",
+                 6: "重跑第 4 步使产物与当前输入一致",
+                 7: "核对状态与限制披露后从第 4 步重跑"}
+        failed = [n for n, gate in enumerate(gates, 1) if not gate["passed"]]
+        report = {"passed": passed, "passed_count": 7 - len(failed), "total_gates": 7,
+                  "status": candidate["result"].get("status") if passed and candidate else "partial",
+                  "gates": gates,
+                  "next_action": "发布完成；读取 final_reply_brief.md 作最终答复" if passed
+                  else steps[failed[0]] + "；失败门禁 " + ", ".join(map(str, failed))}
+        print(json.dumps(report, ensure_ascii=False))
+    else:
+        print(f'{sum(gate["passed"] for gate in gates)}/7 gates passed')
     return 0 if passed else 2
 
 

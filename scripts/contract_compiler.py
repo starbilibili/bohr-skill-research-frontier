@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from common import (ANCHOR, BASES, contract_merge, contract_ref, digest_bytes, parser, read_json,
-                    read_text, schema_fields, write_csv, write_json, write_text)
+from common import (ANCHOR, BASES, DIMENSIONS, contract_merge, contract_ref, digest_bytes, mapped_status,
+                    parser, payload_dict, payload_list, read_json, read_text, schema_fields,
+                    write_csv, write_json, write_text)
 from corpus_digest import checkpoint, publish_partial, read_candidate
 from evolution_audit import MATRIX_COLUMNS, claim_lines
 from trend_metrics import ANNUAL_COLUMNS
@@ -24,7 +25,7 @@ def list_of_strings(value):
 
 
 def limitations(digest, metrics, evolution, payload):
-    notes = list_of_strings(payload.get("uncertainty"))
+    notes = list_of_strings(payload_list(payload, "uncertainty"))
     notes.extend(f'{issue["path"]}: {issue["issue"]}' for issue in digest["issues"])
     notes.extend(f'{source["source_id"]} {source["status"]}: {source["warning"]}'
                  for source in digest["sources"] if source["status"] != "readable")
@@ -54,10 +55,10 @@ def evidence_rows(digest, metrics, evolution, payload, answer=""):
                  for item in details["bases"].values() for ref in item["anchors"])
     cited.update(value["anchor"] for conflict in digest["metadata_vs_text_conflicts"]
                  for value in conflict["source_values"])
-    screening = payload.get("screening", [])
+    screening = payload_list(payload, "screening")
     decisions = {row.get("record_id"): row for row in screening
-                 if isinstance(row, dict) and isinstance(row.get("record_id"), str)} if isinstance(screening, list) else {}
-    extracts = payload.get("evidence_extractions", [])
+                if isinstance(row, dict) and isinstance(row.get("record_id"), str)} if isinstance(screening, list) else {}
+    extracts = payload_list(payload, "evidence_extractions")
     by_record = {row["record_id"]: row for row in extracts if isinstance(row, dict)
                  and isinstance(row.get("record_id"), str)} if isinstance(extracts, list) else {}
     source_paths = {source["source_id"]: source["path"] for source in digest["sources"]}
@@ -94,7 +95,7 @@ def evidence_rows(digest, metrics, evolution, payload, answer=""):
 
 
 def proposed_status(digest, metrics, payload, answer):
-    decisions = payload.get("screening", [])
+    decisions = payload_list(payload, "screening")
     states = {row.get("decision") for row in decisions
               if isinstance(row, dict) and isinstance(row.get("decision"), str)} if isinstance(decisions, list) else set()
     blocking_inventory = any(source["status"] != "readable" for source in digest["sources"])
@@ -104,16 +105,6 @@ def proposed_status(digest, metrics, payload, answer):
         not metrics["unknown_canonical_ids"] and not states & {"uncertain", "unreadable"}):
         return "complete"
     return "partial"
-
-
-def mapped_status(status, spec):
-    aliases = {
-        "complete": ("complete", "completed", "success", "ok", "done", "passed", "succeeded", "finished", "成功", "完成"),
-        "partial": ("partial", "incomplete", "partial_success", "partially_complete", "limited", "部分完成"),
-    }
-    allowed = spec.get("enum", [spec.get("const", status)])
-    return next((v for name in aliases[status] for v in allowed
-                 if isinstance(v, str) and v.casefold() == name), status)
 
 
 def format_metadata(key, value, spec, root):
@@ -174,7 +165,7 @@ def result_object(digest, metrics, evolution, payload, answer, evidence):
                            "contract_merge", "consistency_auditor_passed"],
             "artifacts": list(ARTIFACTS)}
     contract = digest["contract"]
-    raw_values = payload.get("contract_values", {})
+    raw_values = payload_dict(payload, "contract_values")
     if not isinstance(raw_values, dict):
         raw_values = {}
     mapped = dict(data)
@@ -251,7 +242,8 @@ def make_report(answer, digest, metrics, evolution, requested, evidence):
              f'输入 {digest["case_id"]}。已登记 {digest["source_count"]} 个来源、'
              f'{digest["record_count"]} 条记录、纳入 {metrics["included_n"]} 条记录。', "",
              f'计划提交状态为 {requested}。正式状态见 result.json。年度分布和主题矩阵见同目录 CSV。', "",
-             *comparison_tables(metrics, evolution), "", "### 来源定位", "",
+             *comparison_tables(metrics, evolution), *verification_tables(digest, metrics, evolution),
+             "", "### 来源定位", "",
              "| 可定位记录 | 文件 | 锚点 |", "|---|---|---|"]
     for row in evidence:
         path = row["path"].replace("|", "\\|").replace("\n", " ")
@@ -261,12 +253,147 @@ def make_report(answer, digest, metrics, evolution, requested, evidence):
     return "\n".join(lines) + "\n"
 
 
-def make_brief(candidate, digest, metrics, notes):
-    reasons = "\n".join("- " + note.replace("\n", " ") for note in notes[:8]) or "- 见报告中的研究边界。"
-    return (f'# 最终答复提要\n\n- 案例 {digest["case_id"]}\n- 状态 {candidate["status"]}\n'
-            f'- 来源 {digest["source_count"]}，记录 {digest["record_count"]}，纳入 {metrics["included_n"]}\n'
-            '- 主报告 report.md，结构化结果 result.json，可编辑证据和年度表见同目录 CSV。\n\n'
-            '## 限制\n\n' + reasons + "\n")
+def cell(value):
+    return " ".join(str(value).split()).replace("|", "\\|")
+
+
+def verification_tables(digest, metrics, evolution):
+    lines = ["", "### 元数据错标对照", ""]
+    conflicts = digest["metadata_vs_text_conflicts"]
+    if conflicts:
+        lines.extend(["| 记录 | 字段 | 标签值 | 原文值与锚点 |", "|---|---|---|---|"])
+        for item in conflicts:
+            observed = "; ".join(f'{v.get("year", v.get("value"))} {v["anchor"]}'
+                                 for v in item["source_values"][:3])
+            lines.append(f'| {item["record_id"]} | {item["field"]} | {cell(item["supplied"])} | {cell(observed)} |')
+    else:
+        lines.append("未发现标签与原文冲突。")
+    signals = metrics["temporal_signals"]
+    lines.extend(["", "### 时间信号（描述性，非显著性检验）", ""])
+    if signals["signals"]:
+        lines.append(f'方法 {signals["method"]}，有效 N={signals["dated_eligible_n"]}。')
+        lines.append("")
+        if signals["method"] == "leave_one_out":
+            lines.extend(["| 年 | 方向 | 判定 | 窗口 | 前后计数 | LOO 边界（每年） |", "|---|---|---|---|---|---|"])
+            for sig in signals["signals"]:
+                lines.append(f'| {sig["year"]} | {sig["direction"]} | {sig["classification"]} '
+                             f'| {sig["window"][0]}–{sig["window"][-1]} | {sig["counts"][0]}→{sig["counts"][1]} '
+                             f'| {sig["observed_loo_delta_bounds"]} |')
+        else:
+            lines.extend(["| 年 | 方向 | 判定 | 窗口 | 移动均值 | z 值 |", "|---|---|---|---|---|---|"])
+            for sig in signals["signals"]:
+                means = "→".join(str(round(v, 3)) for v in sig["moving_averages"])
+                lines.append(f'| {sig["year"]} | {sig["direction"]} | {sig["classification"]} '
+                             f'| {sig["window"][0]}–{sig["window"][-1]} | {means} | {sig["z_score"]} |')
+    else:
+        lines.append(f'方法 {signals["method"]}，有效 N={signals["dated_eligible_n"]}；未检出满足窗口条件的信号。')
+    lines.extend(["", "### 代表作四维评分", ""])
+    reps = evolution["representatives"]
+    if reps:
+        lines.extend(["| ID | 阶段 | 记录 | 入选 | 长尾首创 | method | evidence | stage_fit | influence |",
+                      "|---|---|---|---|---|---|---|---|---|"])
+        for row in reps:
+            dims = row["dimensions"] if isinstance(row["dimensions"], dict) else {}
+            scores = [str(dims[d]["score"]) if isinstance(dims.get(d), dict)
+                      and type(dims[d].get("score")) is int else "—" for d in DIMENSIONS]
+            lines.append(f'| {row["id"]} | {row["stage_id"]} | {row["record_id"]} '
+                         f'| {"是" if row["selected"] else "否"} | {"是" if row["long_tail_first"] else "否"} '
+                         f'| {" | ".join(scores)} |')
+    else:
+        lines.append("未登记代表作候选；理由见 representative_omissions 与报告边界。")
+    lines.extend(["", "### 空白排除反例", ""])
+    gaps = evolution["gap_audit"]
+    if gaps:
+        lines.extend(["| ID | 类型 | 审计 | 观察数 | 排除反例（判据与锚点） |", "|---|---|---|---|---|"])
+        for row in gaps:
+            checks = row["exclusion_checks"]
+            example = "; ".join(f'{cell(c.get("criterion", ""))[:40]} {c.get("anchor", "")}'
+                                for c in checks[:2]) or "无"
+            lines.append(f'| {row["id"]} | {row["type"]} | {row["audit_status"]} '
+                         f'| {len(row["observations"])} | {example} |')
+    else:
+        lines.append("未登记研究空白；理由见 gap_limitation 与报告边界。")
+    return lines
+
+
+def make_brief(candidate, digest, metrics, notes, evolution=None, payload=None):
+    sensitivity = metrics["basis_sensitivity"]
+    included = metrics["included_n"]
+    peaks = " ".join(f'{basis} {display_years(sensitivity["peak_years"][basis])}'
+                     f'({metrics["dated_n_by_basis"][basis]}/{included})' for basis in BASES)
+    lines = [f'案例 {digest["case_id"]}｜{candidate["status"]}｜{digest["source_count"]} 源/'
+             f'{digest["record_count"]} 记录/纳入 {included}',
+             f'峰值 {peaks}；peak_shift={"是" if sensitivity["peak_shift_detected"] else "否"}']
+    pair = next((p for p in sensitivity["basis_comparisons"]
+                 if p["from"] == "preprint" and p["to"] == "print_issue" and p["paired_n"]), None)
+    if pair:
+        lines.append(f'preprint→print_issue paired={pair["paired_n"]} median_lag={pair["median_lag_years"]}y '
+                     f'cross_year={pair["cross_year_n"]}/{pair["paired_n"]}'
+                     f'{"；匹配峰值偏移" if pair["paired_peak_shift"] else ""}')
+    conflicts = digest["metadata_vs_text_conflicts"]
+    if conflicts:
+        first = conflicts[0]
+        value = first["source_values"][0] if first["source_values"] else {}
+        lines.append(f'错标拦截 {len(conflicts)} 条：{first["record_id"]} {first["field"]} '
+                     f'标签 {first["supplied"]} vs 原文 {value.get("year", value.get("value"))} '
+                     f'{value.get("anchor", "")}'.rstrip())
+    if evolution:
+        changes = [f'{row["id"]} {row["type"]}' for row in evolution["evolution_claims"]
+                   if not row["errors"]][:3]
+        if changes:
+            lines.append("演化 " + "、".join(changes))
+        reps = [f'{row["stage_id"]}:{row["record_id"]}' + ("(long_tail_first)" if row["long_tail_first"] else "")
+                for row in evolution["representatives"] if row["selected"] and not row["errors"]][:3]
+        if reps:
+            lines.append("代表作 " + "、".join(reps))
+        gaps = [f'{row["id"]} {row["type"]}/'
+                f'{"supported" if row["audit_status"] == "verified_structure" else row["audit_status"]}'
+                for row in evolution["gap_audit"]][:4]
+        if gaps:
+            lines.append("空白 " + "、".join(gaps))
+    limits = "；".join(note.replace("\n", " ") for note in notes[:2])
+    if limits:
+        lines.append("限制 " + limits[:110] + "（更多明细见 report.md）")
+    artifacts = "产物 result.json " + " ".join(ARTIFACTS)
+    header = "# 最终答复提要\n\n"
+    def render(content, trimmed=False):
+        rows = content + (["（更多明细见 report.md）"] if trimmed else []) + [artifacts]
+        return header + "\n".join("- " + row for row in rows) + "\n"
+    text = render(lines)
+    while len(text) > 1100 and len(lines) > 2:
+        lines.pop()
+        text = render(lines, trimmed=True)
+    return text
+
+
+def scaffold_answer(digest, metrics, evolution, payload):
+    """Draft the four required sections from recomputed facts; never overwrite existing prose."""
+    sensitivity = metrics["basis_sensitivity"]
+    peaks = "；".join(f'{basis} {display_years(sensitivity["peak_years"][basis])}' for basis in BASES)
+    trend_ids = {item.get("id") for item in payload_list(payload, "trend_claims") if isinstance(item, dict)}
+    evolution_ids = {row["id"] for row in evolution["evolution_claims"]}
+    representative_ids = {row["id"] for row in evolution["representatives"]}
+    groups = {"trend": [], "evolution": [], "representative": [], "gap": []}
+    for line in claim_lines(payload, metrics, evolution, digest["anchors"]):
+        cid = line.rsplit("<!-- claim:", 1)[1].split(" -->")[0]
+        key = ("trend" if cid in trend_ids else "evolution" if cid in evolution_ids
+               else "representative" if cid in representative_ids else "gap")
+        groups[key].append(line)
+    conflicts = digest["metadata_vs_text_conflicts"]
+    lines = ["# 证据综述（可编辑初稿）", "", "## 研究范围与筛选", "",
+             f'登记 {digest["source_count"]} 个来源、{digest["record_count"]} 条记录，'
+             f'纳入 {metrics["included_n"]} 条。检出 {len(conflicts)} 条标签与原文冲突，均以原文为准。',
+             "范围、检索式与纳排规则见 analysis_payload.json 的 scope；请补全叙述并核对原文。", "",
+             "## 材料事实", "", f'四口径峰值：{peaks}。年度分布见 annual_distribution.csv。']
+    lines.extend(groups["trend"] or ["尚无可复核的时间线结论；见 trend_metrics.json 的 issues。"])
+    lines.extend(["", "## 合理推断", "",
+                  "阶段×主题份额与术语判定见下表回链；请补充机制与替代解释的讨论。"])
+    lines.extend(groups["evolution"] + groups["representative"]
+                 or ["证据不足以支撑演化或代表作结论；见 evolution_audit.json 的 issues。"])
+    lines.extend(["", "## 无法确定", "",
+                  "以下空白限于当前材料边界；请补充未决条件与所需验证。"])
+    lines.extend(groups["gap"] or ["证据不足以核定研究空白；见 gap_limitation 与审计 issues。"])
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -274,6 +401,8 @@ def main():
     cli.add_argument("--payload", type=Path)
     cli.add_argument("--answer-file", type=Path)
     cli.add_argument("--append-missing-claims", action="store_true")
+    cli.add_argument("--scaffold-answer", action="store_true",
+                     help="Draft a four-section answer.md only when it is missing or empty")
     args = cli.parse_args()
     payload_path = args.payload or args.work_dir / "analysis_payload.json"
     answer_path = args.answer_file or args.work_dir / "answer.md"
@@ -285,10 +414,13 @@ def main():
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         reasons = [f"Compilation failed: {type(exc).__name__}: {exc}"]
         prior = read_candidate(args.work_dir, digest.get("case_id") if isinstance(digest, dict) else None)
+        contract = digest.get("contract") if isinstance(digest, dict) else None
         if staged or prior:
-            publish_partial(args.output_dir, staged or prior["result"], reasons)
+            publish_partial(args.output_dir, staged or prior["result"], reasons,
+                            work=args.work_dir, contract=contract)
         elif isinstance(digest, dict) and "contract" in digest and "case_id" in digest:
-            checkpoint(args.output_dir, digest["case_id"], digest["contract"], reasons, digest)
+            checkpoint(args.output_dir, digest["case_id"], digest["contract"], reasons, digest,
+                       work=args.work_dir)
         print(reasons[0], file=sys.stderr)
         return 2
     return 0
@@ -298,6 +430,8 @@ def compile_result(args, digest, payload_path, answer_path, staged):
     metrics = read_json(args.work_dir / "trend_metrics.json")
     evolution = read_json(args.work_dir / "evolution_audit.json")
     payload = read_json(payload_path) if payload_path.is_file() else {}
+    if args.scaffold_answer and (not answer_path.is_file() or not answer_path.read_text(encoding="utf-8").strip()):
+        write_text(answer_path, scaffold_answer(digest, metrics, evolution, payload))
     answer = read_text(answer_path)[0] if answer_path.is_file() else ""
     if args.append_missing_claims and answer.strip():
         missing = [line for line in claim_lines(payload, metrics, evolution, digest["anchors"])
@@ -310,15 +444,17 @@ def compile_result(args, digest, payload_path, answer_path, staged):
     staged.update(candidate)
     output = args.output_dir
     status = proposed_status(digest, metrics, payload, answer)
-    publish_partial(output, candidate, ["consistency_review_pending"])
+    publish_partial(output, candidate, ["consistency_review_pending"],
+                    work=args.work_dir, contract=digest["contract"])
     write_text(output / "report.md", make_report(answer, digest, metrics, evolution, status, evidence))
     write_csv(output / "evidence_matrix.csv", EVIDENCE_COLUMNS, evidence)
     write_csv(output / "annual_distribution.csv", ANNUAL_COLUMNS, metrics["annual_distribution"])
     write_csv(output / "stage_topic_matrix.csv", MATRIX_COLUMNS, evolution["stage_topic_matrix"])
     write_text(output / "annual_distribution.md", read_text(args.work_dir / "annual_distribution.md")[0])
-    staged_brief = make_brief({"status": status}, digest, metrics, notes)
+    staged_brief = make_brief({"status": status}, digest, metrics, notes, evolution, payload)
     write_text(output / "final_reply_brief.md", make_brief({"status": "partial"}, digest, metrics,
-                                                         ["Consistency review pending"] + notes))
+                                                         ["Consistency review pending"] + notes,
+                                                         evolution, payload))
     manifest = {name: digest_bytes((output / name).read_bytes()) for name in ARTIFACTS
                 if name != "final_reply_brief.md"}
     write_json(args.work_dir / "compiled_candidate.json",

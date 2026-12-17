@@ -8,19 +8,19 @@
 
 概括年度分布、四口径有年份分母、峰值和匹配子集的时滞。引用年度 CSV。指出冲突标签的原文值及其定位。
 
-- [与 payload 中对应 claim 完全相同的句子] [S01:P01] <!-- claim:T01 -->
+- [与 payload 中对应 claim 完全相同的句子] [Sxx:Pyy] <!-- claim:T01 -->
 
 ## 合理推断
 
 用阶段×主题矩阵讨论变化和替代解释。并列可比冲突结果。说明代表作的贡献、正负证据与代表范围。
 
-- [演化 claim] [S01:P01] [S02:P02] <!-- claim:E01 -->
-- [入选代表作 claim] [S01:P01] [S02:P02] <!-- claim:R01 -->
+- [演化 claim] [Sxx:Pyy] [Sxx:Pyy] <!-- claim:E01 -->
+- [入选代表作 claim] [Sxx:Pyy] [Sxx:Pyy] <!-- claim:R01 -->
 
 ## 无法确定
 
 对照已查过的替代解释、失败或缺失条件，说明有界空白和未决冲突。区分已验证证据、候选方案与未来实验。
 
-- [空白 claim] [S01:P01] [S02:P02] [S03:P03] <!-- claim:G01 -->
+- [空白 claim] [Sxx:Pyy] [Sxx:Pyy] [Sxx:Pyy] <!-- claim:G01 -->
 
-保留四个二级节标题。示意行中的 ID、引句和锚点应替换为本次真实材料对应值。每项结构化 claim 写在单独一行，并包含所有对应锚点。任何空小节写明证据不足的具体原因。
+保留四个二级节标题（可加序号前缀或使用英文别名 Scope and Screening / Material Facts / Reasoned Inference / Cannot Determine）。[Sxx:Pyy] 是非法占位锚点，必须替换为本次真实材料的锚点；照抄会被第 5 步拦截。每项结构化 claim 写在单独一行，并包含所有对应锚点。任何空小节写明证据不足的具体原因。

@@ -46,6 +46,44 @@ def normalized(value):
     return " ".join(unicodedata.normalize("NFKC", str(value)).casefold().split())
 
 
+PLACEHOLDER = re.compile(r"(?i)\bTODO\b|\bTBD\b|placeholder|待填")
+
+
+def placeholder_paths(value, path="$"):
+    """Locate unfilled skeleton text so no placeholder can reach a complete result."""
+    if isinstance(value, str):
+        if PLACEHOLDER.search(value):
+            yield path
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            yield from placeholder_paths(item, pointer(path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from placeholder_paths(item, pointer(path, index))
+
+
+def payload_list(payload, key):
+    value = payload.get(key)
+    return [] if value is None else value
+
+
+def payload_dict(payload, key):
+    value = payload.get(key)
+    return {} if value is None else value
+
+
+def mapped_status(status, spec):
+    aliases = {
+        "complete": ("complete", "completed", "success", "ok", "done", "passed", "succeeded", "finished", "成功", "完成"),
+        "partial": ("partial", "incomplete", "partial_success", "partially_complete", "limited", "部分完成"),
+    }
+    if not isinstance(spec, dict):
+        return status
+    allowed = spec.get("enum", [spec.get("const", status)])
+    return next((v for name in aliases[status] for v in allowed
+                 if isinstance(v, str) and v.casefold() == name), status)
+
+
 PUNCTUATION = str.maketrans({**dict.fromkeys("‐‑‒–—―−﹣－", "-"),
                              **dict.fromkeys("‘’‚‛", "'"), **dict.fromkeys("“”„‟", '"')})
 
@@ -324,15 +362,21 @@ def run_optional(command, timeout=30):
 
 def pdf_pages(path):
     """Try five optional readers in order. Keep page boundaries and expose skipped pages."""
+    if os.environ.get("TREND_STDLIB_ONLY") == "1":
+        return [], "unreadable", "PDF extraction disabled in stdlib-only mode; supply reviewed excerpts"
+
     def pypdf():
         code = ("import sys\ntry:\n from pypdf import PdfReader\nexcept ImportError:\n"
                 " from PyPDF2 import PdfReader\n"
-                "print(chr(12).join((page.extract_text() or '') for page in PdfReader(sys.argv[1]).pages))")
+                "reader = PdfReader(sys.argv[1])\n"
+                "if getattr(reader, 'is_encrypted', False):\n reader.decrypt('')\n"
+                "print(chr(12).join((page.extract_text() or '') for page in reader.pages))")
         return run_optional([sys.executable, "-B", "-c", code, str(path)])
 
     def fitz():
         code = ("import sys\ntry:\n import pymupdf as fitz\nexcept ImportError:\n import fitz\n"
-                "doc=fitz.open(sys.argv[1]); "
+                "doc=fitz.open(sys.argv[1])\n"
+                "if getattr(doc, 'needs_pass', False):\n doc.authenticate('')\n"
                 "print(chr(12).join(page.get_text() for page in doc))")
         return run_optional([sys.executable, "-B", "-c", code, str(path)])
 
@@ -554,8 +598,7 @@ def contract_schema(raw):
                     fields[name] = descriptor({key: value for key, value in item.items()
                                                if key not in {"name", "key", "field"}})
         schema = {"type": "object", "properties": fields}
-        if optional:
-            schema["required"] = sorted(set(fields) - optional)
+        schema["required"] = sorted(set(fields) - optional)
         return schema
     if not isinstance(raw, dict):
         return {}
@@ -582,6 +625,13 @@ def contract_schema(raw):
         schema = {"type": "object", "properties": {key: descriptor(value) for key, value in raw.items()
                                                     if key not in metadata | keywords}}
         schema.update({k: v for k, v in raw.items() if k in keywords})
+        if required is None and "required" not in schema:
+            schema["required"] = sorted(schema["properties"])
+    for defs_key in ("$defs", "definitions"):
+        if isinstance(raw.get(defs_key), dict):
+            merged = dict(schema.get(defs_key) or {})
+            merged.update(raw[defs_key])
+            schema[defs_key] = merged
     if required is not None:
         schema["required"] = required
         for key in required:
@@ -620,7 +670,7 @@ def schema_fields(spec, root, depth=0):
 def required_fields(spec, root, depth=0):
     if not isinstance(spec, dict) or depth > 16:
         return set()
-    keys = set(spec.get("required", spec.get("properties", {})))
+    keys = set(spec.get("required", []))
     if "$ref" in spec:
         keys.update(required_fields(contract_ref(spec, root), root, depth + 1))
     for branch in spec.get("allOf", []):

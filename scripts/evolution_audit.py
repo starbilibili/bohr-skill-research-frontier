@@ -1,12 +1,13 @@
 """Verify evolution, representative works and exclusion-evidenced gaps."""
+import json
 import re
 import sys
 from collections import defaultdict
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from common import (BASES, DIMENSIONS, GAP_TYPES, normalized, parser, read_json, write_csv, write_json,
-                    quote_in_text, write_text, year_value)
+from common import (BASES, DIMENSIONS, GAP_TYPES, normalized, parser, payload_dict, payload_list,
+                    placeholder_paths, read_json, write_csv, write_json, quote_in_text, write_text, year_value)
 
 MATRIX_COLUMNS = ("stage_id", "topic_id", "count", "stage_n", "share", "record_ids", "anchors")
 EVOLUTION_TYPES = {"emergence", "merge", "split", "decline", "drift", "polysemy", "continuity"}
@@ -25,7 +26,7 @@ def identifiers(value):
 
 
 def index_objects(payload, key, issues):
-    entries = payload.get(key, [])
+    entries = payload_list(payload, key)
     result = {}
     if not isinstance(entries, list):
         issues.append(key + ": expected an array")
@@ -87,7 +88,7 @@ def stage_topic(payload, metrics, index, issues):
             stage_of[rid] = matches[0]
 
     tags = defaultdict(dict)
-    for assignment in objects(payload.get("topic_assignments")):
+    for assignment in objects(payload_list(payload, "topic_assignments")):
         rid, topic = assignment.get("record_id"), assignment.get("topic_id")
         refs = assignment.get("anchors")
         if (not present(rid) or rid not in included or not present(topic) or topic not in topics or
@@ -95,7 +96,7 @@ def stage_topic(payload, metrics, index, issues):
             issues.append(f"Invalid, duplicate or unsupported topic assignment: {rid}/{topic}")
             continue
         tags[rid][topic] = sorted(set(refs))
-    omit_topics = payload.get("topic_omissions", {})
+    omit_topics = payload_dict(payload, "topic_omissions")
     for rid in sorted(included):
         if (not tags[rid] and
             not (isinstance(omit_topics, dict) and present(omit_topics.get(rid)))):
@@ -237,7 +238,7 @@ def check_representatives(payload, index, stage_of, included, issues):
                          "dimensions": scores, "selection_reason": candidate.get("selection_reason"),
                          "nonselection_reason": candidate.get("nonselection_reason"), "errors": errors})
         issues.extend(f"{cid}: {error}" for error in errors)
-    omissions = payload.get("representative_omissions", {})
+    omissions = payload_dict(payload, "representative_omissions")
     for stage in sorted(set(stage_of.values()) - represented):
         if not isinstance(omissions, dict) or not present(omissions.get(stage)):
             issues.append(stage + ": no audited representative or reasoned omission")
@@ -309,6 +310,7 @@ def calculate(digest, metrics, payload):
     index = digest["anchors"]
     included = set(metrics["included_ids"])
     issues = []
+    issues.extend("Unfilled skeleton text at " + path for path in placeholder_paths(payload))
     matrix, stage_of, stages, tags, order = stage_topic(payload, metrics, index, issues)
     evolution = check_changes(payload, index, stage_of, order, tags, matrix, included, issues)
     representatives, long_tail = check_representatives(payload, index, stage_of, included, issues)
@@ -348,7 +350,7 @@ def trend_claim_refs(claim, metrics):
 
 def checked_claims(payload, metrics, evolution, index, errors):
     expected = []
-    for item in objects(payload.get("trend_claims")):
+    for item in objects(payload_list(payload, "trend_claims")):
         previous = len(errors)
         available = trend_claim_refs(item, metrics)
         refs = item.get("anchors")
@@ -361,7 +363,7 @@ def checked_claims(payload, metrics, evolution, index, errors):
                     errors.append(str(item.get("id")) + ": cite both bases for a peak comparison")
         if len(errors) == previous:
             expected.append((item.get("id"), item.get("claim"), refs if isinstance(refs, list) else []))
-    if metrics["dated_n_by_basis"]["canonical"] and not objects(payload.get("trend_claims")):
+    if metrics["dated_n_by_basis"]["canonical"] and not objects(payload_list(payload, "trend_claims")):
         errors.append("dated corpus needs at least one checked timeline claim")
     for entry in evolution["evolution_claims"] + evolution["gap_audit"]:
         if entry["errors"]:
@@ -386,9 +388,57 @@ def claim_lines(payload, metrics, evolution, index):
         yield f'- {" ".join(text.split())} {" ".join(refs)} <!-- claim:{cid} -->'
 
 
+GAP_ROLES = {"recurring_question": ["open_question"], "method_failure": ["failure", "constraint"],
+             "unresolved_conflict": ["supports", "contradicts"],
+             "coverage_boundary": ["covered", "out_of_scope"]}
+
+
+def fix_hint(issue):
+    text = issue.lower()
+    if "unfilled skeleton" in text:
+        return "用真实原文证据替换空字段或占位文本后从第 2 步重跑"
+    if "overlapping stages" in text:
+        return "调整 start_year/end_year 使阶段窗口严格不重叠"
+    if "no topic assignment" in text:
+        return "补 topic_assignments，或在 topic_omissions[record_id] 写明归类不能的理由"
+    if "no audited representative" in text:
+        return "补 representatives，或在 representative_omissions[stage_id] 写明无法选出的理由"
+    if "missing role" in text:
+        return "按 gaps[].type 补齐 observations[].role，合法组合见 patch_hints.gap_roles"
+    if "comparison_axis" in text:
+        return "comparison_axis 取 operational_definition/method/object/outcome/scale/mechanism"
+    if "checked_record_ids" in text:
+        return "search.checked_record_ids 必须覆盖全部纳入记录"
+    if "exclusion_checks" in text:
+        return "补一条带 criterion 与 reason 的原文排除反例"
+    if "quote" in text or "anchor" in text:
+        return "核对 anchor 属于对应记录，quote 为锚点原文连续短句"
+    return "按 message 定位条目，核对必填字段、枚举与证据后重跑"
+
+
+def json_report(result):
+    issues = result["issues"]
+    structured = [{"scope": issue.split(":", 1)[0].strip(), "id": issue.split(":", 1)[0].strip(),
+                   "message": issue, "fix_hint": fix_hint(issue)} for issue in issues[:40]]
+    return {"issues_n": len(issues), "structured_issues": structured,
+            "truncated_issues_n": max(0, len(issues) - 40),
+            "stage_topic_cells": len(result["stage_topic_matrix"]),
+            "evolution_claims_n": len(result["evolution_claims"]),
+            "representatives_n": len(result["representatives"]), "gaps_n": len(result["gap_audit"]),
+            "patch_hints": {"evolution_types": sorted(EVOLUTION_TYPES), "gap_types": list(GAP_TYPES),
+                            "gap_status": ["supported", "candidate", "undetermined"],
+                            "gap_roles": GAP_ROLES, "dimensions": list(DIMENSIONS),
+                            "comparison_axes": ["operational_definition", "method", "object",
+                                                "outcome", "scale", "mechanism"],
+                            "omission_keys": ["topic_omissions", "representative_omissions",
+                                              "evolution_limitation", "representative_limitation",
+                                              "gap_limitation"]}}
+
+
 def main():
     cli = parser(__doc__)
     cli.add_argument("--payload", type=Path)
+    cli.add_argument("--json", action="store_true", help="Print structured issues and repair hints")
     args = cli.parse_args()
     payload = args.payload or args.work_dir / "analysis_payload.json"
     digest = read_json(args.work_dir / "corpus_digest.json")
@@ -397,11 +447,14 @@ def main():
     result = calculate(digest, metrics, data)
     snippet = claim_lines(data, metrics, result, digest["anchors"])
     write_text(args.work_dir / "verified_claims_snippet.md", "".join(line + "\n" for line in snippet))
-    for issue in result["issues"]:
-        print(issue, file=sys.stderr)
     write_json(args.work_dir / "evolution_audit.json", result)
     write_csv(args.work_dir / "stage_topic_matrix.csv", MATRIX_COLUMNS, result["stage_topic_matrix"])
-    print(f'{len(result["stage_topic_matrix"])} stage-topic cells; {len(result["issues"])} audit issues')
+    if args.json:
+        print(json.dumps(json_report(result), ensure_ascii=False))
+    else:
+        for issue in result["issues"]:
+            print(issue, file=sys.stderr)
+        print(f'{len(result["stage_topic_matrix"])} stage-topic cells; {len(result["issues"])} audit issues')
 
 
 if __name__ == "__main__":

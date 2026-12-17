@@ -1,4 +1,5 @@
 """Recompute four year bases, publication lag and descriptive temporal signals."""
+import json
 import re
 import statistics
 import sys
@@ -6,7 +7,8 @@ from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True
-from common import BASES, quote_in_text, parser, read_json, write_csv, write_json, write_text, year_value
+from common import (BASES, parser, payload_list, placeholder_paths, quote_in_text, read_json,
+                    write_csv, write_json, write_text, year_value)
 
 ANNUAL_COLUMNS = ("basis", "year", "count", "share_of_dated", "change_count", "growth_rate",
                   "record_ids", "anchors")
@@ -15,7 +17,7 @@ ANNUAL_COLUMNS = ("basis", "year", "count", "share_of_dated", "change_count", "g
 def screen(digest, payload):
     inventory = {row["record_id"]: row for row in digest["records"]}
     decisions, issues, included, works = {}, [], [], {}
-    screening = payload.get("screening", [])
+    screening = payload_list(payload, "screening")
     if not isinstance(screening, list):
         return decisions, included, ["screening must be an array"]
     for decision in screening:
@@ -63,7 +65,7 @@ def screen(digest, payload):
 
 def year_resolution(digest, rows, included, payload):
     resolved, issues = {}, []
-    adjudications = payload.get("year_resolutions", [])
+    adjudications = payload_list(payload, "year_resolutions")
     if not isinstance(adjudications, list):
         adjudications = []
         issues.append("year_resolutions must be an array")
@@ -235,10 +237,11 @@ def sensitivity(rows, dated):
 
 def calculate(digest, payload):
     decisions, included, issues = screen(digest, payload)
+    issues.extend("Unfilled skeleton text at " + path for path in placeholder_paths(payload))
     inventory = {row["record_id"]: row for row in digest["records"]}
     dated, year_issues = year_resolution(digest, inventory, included, payload)
     years = [item["year"] for value in dated.values() for item in value["bases"].values()]
-    incomplete_values = payload.get("incomplete_years", [])
+    incomplete_values = payload_list(payload, "incomplete_years")
     incomplete = {year_value(value) for value in incomplete_values} if isinstance(incomplete_values, list) else {None}
     if None in incomplete:
         year_issues.append("Invalid incomplete_years")
@@ -276,11 +279,28 @@ def write_metrics(directory, result):
 def main():
     cli = parser(__doc__)
     cli.add_argument("--payload", type=Path)
+    cli.add_argument("--json", action="store_true", help="Print a structured diagnostic summary")
     args = cli.parse_args()
     payload = args.payload or args.work_dir / "analysis_payload.json"
     result = calculate(read_json(args.work_dir / "corpus_digest.json"), read_json(payload) if payload.exists() else {})
     write_metrics(args.work_dir, result)
-    print(f'{result["included_n"]} records included; {result["dated_n_by_basis"]}')
+    if args.json:
+        summary = {"included_n": result["included_n"], "dated_n_by_basis": result["dated_n_by_basis"],
+                   "peak_years": result["basis_sensitivity"]["peak_years"],
+                   "peak_shift_detected": result["basis_sensitivity"]["peak_shift_detected"],
+                   "temporal_method": result["temporal_signals"]["method"],
+                   "temporal_signals_n": len(result["temporal_signals"]["signals"]),
+                   "unknown_canonical_ids": result["unknown_canonical_ids"],
+                   "ambiguous_year_records": {rid: details["ambiguous_bases"]
+                                              for rid, details in result["record_years"].items()
+                                              if details["ambiguous_bases"]},
+                   "screening_issues": result["screening_issues"][:20],
+                   "year_issues": result["year_issues"][:20],
+                   "truncated_issues_n": max(0, len(result["screening_issues"]) - 20)
+                                         + max(0, len(result["year_issues"]) - 20)}
+        print(json.dumps(summary, ensure_ascii=False))
+    else:
+        print(f'{result["included_n"]} records included; {result["dated_n_by_basis"]}')
 
 
 if __name__ == "__main__":
