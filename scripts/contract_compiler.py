@@ -347,7 +347,7 @@ def make_brief(candidate, digest, metrics, notes, evolution=None, payload=None):
         if reps:
             lines.append("代表作 " + "、".join(reps))
         gaps = [f'{row["id"]} {row["type"]}/'
-                f'{"supported" if row["audit_status"] == "verified_structure" else row["audit_status"]}'
+                f'{(row.get("claimed_status") or "candidate") if row["audit_status"] == "verified_structure" else row["audit_status"]}'
                 for row in evolution["gap_audit"]][:4]
         if gaps:
             lines.append("空白 " + "、".join(gaps))

@@ -206,7 +206,7 @@ def check_report(answer, digest, payload, metrics, evolution):
     errors = []
     for heading in HEADINGS:
         alternatives = "|".join(re.escape(name) for name in (heading,) + HEADING_ALIASES[heading])
-        if not re.search(r"^#{1,6}[ \t]+(?:\d+[.、)．][ \t]*)?(?:" + alternatives + r")[ \t]*$",
+        if not re.search(r"^#{1,6}[ \t]+(?:(?:\d+(?:\.\d+)*|[一二三四五六七八九十]+)[.、)．][ \t]*|\([一二三四五六七八九十]+\)[ \t]*)?(?:" + alternatives + r")[ \t]*$",
                          answer, re.M | re.I):
             errors.append("report missing section " + heading)
     invalid = sorted({ref for ref in ANCHOR.findall(answer) if ref not in index})
