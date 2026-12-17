@@ -13,3 +13,9 @@
 - 产物 result.json report.md evidence_matrix.csv annual_distribution.csv annual_distribution.md stage_topic_matrix.csv final_reply_brief.md
 
 简报全文不超过 1100 字符；正式案例的数值与结论由真实材料复算生成。
+
+---
+<!-- Illustrative partial/unreadable synthetic fallback example only -->
+# 降级简报示例（partial · 不可读或零纳入保护）
+- 案例 synthetic-unreadable-pdf｜partial｜1 源/1 记录/纳入 0
+- 限制 S01 unreadable: scanned PDF without readable text layer; 未产生年度与代表作信号，保留诚实 partial result.json（禁用空白信号伪造）。

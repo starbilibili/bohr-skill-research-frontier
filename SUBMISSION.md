@@ -28,7 +28,7 @@ self_check: all checks passed
 五步流水线见 [SKILL.md](SKILL.md)：每块命令自举 $S/$I/$W/$O，适配 64 次请求 / 900 秒 / 4096 路由上限。
 第 1 步自动生成留空骨架与枚举提示；--scaffold-answer 出四节初稿；--json 诊断给精确修复对象。
 审计失败退出码 2，保留完整 partial 产物与门禁原因，按提示从对应步骤重跑；
-最终答复读 final_reply_brief.md（400 tokens 内，直出峰值、时滞、错标、代表作与空白）。
+最终答复读 final_reply_brief.md（≤1100 字符 / 约 400 tokens，直出峰值、时滞、错标、代表作与空白）。
 
 **生态贡献**：MIT 许可，四大组件可独立复用——[中间 schema](schemas/analysis_payload.schema.json)、
 契约编译器、[Sxx:Pyy] 锚点规范与三张可编辑 CSV。最小复用片段：

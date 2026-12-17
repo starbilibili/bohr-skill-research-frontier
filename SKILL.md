@@ -26,8 +26,8 @@ description: Audits a provided literature corpus for four-basis publication tren
 分开记录实际执行的检索、对给定语料的筛查、拟议检索及尚未完成的验证。
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-I="${INPUT_DIR:-/input}"; W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+I="${INPUT_DIR:-/input}"; W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"; mkdir -p "$W" "$O"
 python3 -B "$S/scripts/corpus_digest.py" --input-dir "$I" --work-dir "$W" --output-dir "$O" --emit-skeleton
 python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --summary --max-chars 3500
 python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --conflicts --limit 10 --max-chars 3500
@@ -41,8 +41,8 @@ corpus_digest.json 保留全量 anchors、records、sources、contract 和 metad
 按需组合过滤条件，替换成实际记录、来源和检索词，用 --offset 与 --limit 分页。
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-W="${WORK_DIR:-/app/work}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+W="${WORK_DIR:-/app/work}"; [ -d "$W" ] || { echo "Invalid WORK_DIR: $W" >&2; exit 2; }
 python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --record S01-R01 --max-chars 3500
 python3 -B "$S/scripts/inspect_corpus.py" --work-dir "$W" --source S01 --search "Published online" --limit 5 --max-chars 3500
 ```
@@ -68,8 +68,8 @@ evidence_extractions 按记录写 fields，各字段给 value、anchor、quote�
 ## 2. 复算年份与时滞
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-W="${WORK_DIR:-/app/work}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+W="${WORK_DIR:-/app/work}"; [ -d "$W" ] || { echo "Invalid WORK_DIR: $W" >&2; exit 2; }
 python3 -B "$S/scripts/trend_metrics.py" --work-dir "$W" --json
 ```
 
@@ -119,8 +119,8 @@ supported 要查遍纳入记录，给至少两项独立工作和有引句的排�
 整类无可靠结果时写 evolution_limitation、representative_limitation 或 gap_limitation。
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-W="${WORK_DIR:-/app/work}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+W="${WORK_DIR:-/app/work}"; [ -d "$W" ] || { echo "Invalid WORK_DIR: $W" >&2; exit 2; }
 python3 -B "$S/scripts/evolution_audit.py" --work-dir "$W" --json
 ```
 
@@ -142,8 +142,8 @@ answer.md 尚未创建时可加 --scaffold-answer 生成含真实数字与已验
 逐项复核 text_spec 与 advisory_issues。正式结果优先满足原契约，保持真实状态和案例标识。
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"; mkdir -p "$W" "$O"
 python3 -B "$S/scripts/contract_compiler.py" --work-dir "$W" --output-dir "$O" --answer-file "$W/answer.md" --scaffold-answer --append-missing-claims
 ```
 
@@ -155,8 +155,8 @@ python3 -B "$S/scripts/contract_compiler.py" --work-dir "$W" --output-dir "$O" -
 ## 5. 审计并交付
 
 ```sh
-S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"
-W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"
+S="${SKILL_DIR:-/skills/weekly-skill}"; [ -d "$S/scripts" ] || S="$(pwd)"; [ -d "$S/scripts" ] || { echo "Invalid SKILL_DIR: $S" >&2; exit 2; }
+W="${WORK_DIR:-/app/work}"; O="${OUTPUT_DIR:-/app/output}"; mkdir -p "$W" "$O"
 python3 -B "$S/scripts/consistency_auditor.py" --work-dir "$W" --output-dir "$O" --json
 ```
 
